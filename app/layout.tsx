@@ -6,6 +6,8 @@ import Footer from "@/components/Footer";
 export const metadata: Metadata = {
   title: "Grown Nearby – home-grown food from Birmingham growers",
   description: "Buy and sell home-grown and organic food in Birmingham.",
+  // Keeps test versions out of Google. Set ALLOW_INDEXING=true on the live site only.
+  robots: process.env.ALLOW_INDEXING === "true" ? undefined : { index: false, follow: false },
 };
 
 export const viewport: Viewport = {
