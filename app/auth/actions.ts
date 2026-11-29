@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/auth/server";
+import { getOrigin } from "@/lib/origin";
 
 export type AuthState = { error?: string; message?: string };
 
@@ -29,7 +30,7 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: name, role } },
+    options: { data: { full_name: name, role }, emailRedirectTo: `${await getOrigin()}/auth/confirm` },
   });
   if (error) return { error: error.message };
 
@@ -53,7 +54,12 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: "That email and password don’t match. Please try again." };
+  if (error) {
+    if (error.code === "email_not_confirmed") {
+      return { error: "Please confirm your email first. We sent you a link when you signed up." };
+    }
+    return { error: "That email and password don’t match. Please try again." };
+  }
 
   redirect(safeNext(formData.get("next"), "/dashboard"));
 }
@@ -62,4 +68,36 @@ export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/");
+}
+
+// "Forgot your password?" Always gives the same answer, so nobody can use it to find out who has an account.
+export async function requestPasswordReset(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!emailOk(email)) return { error: "Please enter a valid email address." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${await getOrigin()}/auth/confirm`,
+  });
+  if (error?.code === "over_email_send_rate_limit" || error?.status === 429) {
+    return { error: "We’ve sent a few emails already. Please wait a few minutes and try again." };
+  }
+  return { message: "If there’s an account for that email, we’ve sent a link to reset your password. It can take a minute to arrive." };
+}
+
+// Saves the new password after someone has used the link in their email
+export async function updatePassword(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  if (password.length < 8) return { error: "Your password needs at least 8 characters." };
+  if (password !== confirm) return { error: "The two passwords don’t match." };
+
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) return { error: "This link has expired. Please ask for a new one." };
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { error: "We couldn’t save your new password. Please try again." };
+
+  redirect("/dashboard");
 }

@@ -26,7 +26,9 @@ const copy: Record<Mode, { title: string; intro: string; button: string }> = {
 
 export default function AuthForm({ mode }: { mode: Mode }) {
   const isLogin = mode === "login";
-  const next = useSearchParams().get("next") ?? "";
+  const params = useSearchParams();
+  const next = params.get("next") ?? "";
+  const linkError = params.get("error") === "link";
   const [state, formAction, pending] = useActionState<AuthState, FormData>(isLogin ? signIn : signUp, {});
   const c = copy[mode];
 
@@ -71,11 +73,21 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             className={field}
           />
           {!isLogin && <p className="mt-1 text-sm text-green-900/70">At least 8 characters.</p>}
+          {isLogin && (
+            <p className="mt-1 text-sm">
+              <Link href="/forgot-password" className="font-semibold text-green-700 underline">Forgot your password?</Link>
+            </p>
+          )}
         </div>
 
         <input type="hidden" name="role" value={mode === "seller" ? "seller" : "buyer"} />
         {isLogin && next && <input type="hidden" name="next" value={next} />}
 
+        {isLogin && linkError && !state.error && (
+          <p role="alert" className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+            That link has expired or has already been used. Sign in below, or use “Forgot your password?” to get a new one.
+          </p>
+        )}
         {state.error && (
           <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{state.error}</p>
         )}

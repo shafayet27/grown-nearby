@@ -1,9 +1,11 @@
-import { headers } from "next/headers";
+import { getOrigin } from "@/lib/origin";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/lib/auth/server";
 import { stripe } from "@/lib/stripe";
 
 // SERVER ONLY. Everything here moves money or marks orders as paid.
+
+export { getOrigin };
 
 type Admin = ReturnType<typeof createAdminClient>;
 
@@ -17,15 +19,6 @@ export type PaidOrder = {
   stripe_payment_intent: string | null;
   stripe_charge: string | null;
 };
-
-export async function getOrigin() {
-  const h = await headers();
-  const origin = h.get("origin");
-  if (origin) return origin;
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}`;
-}
 
 type CheckoutOrder = {
   id: string;
