@@ -77,7 +77,7 @@ export async function requestPasswordReset(_prev: AuthState, formData: FormData)
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${await getOrigin()}/auth/confirm`,
+    redirectTo: `${await getOrigin()}/auth/recover`,
   });
   if (error?.code === "over_email_send_rate_limit" || error?.status === 429) {
     return { error: "We’ve sent a few emails already. Please wait a few minutes and try again." };
