@@ -7,6 +7,7 @@ import { signOut } from "@/app/auth/actions";
 import { categoryEmoji, describeOption, pounds, type DeliveryOption } from "@/lib/shop";
 import { statusChip } from "@/lib/listing";
 import AddressForm from "@/components/AddressForm";
+import DeliveryForm from "@/components/DeliveryForm";
 import { openStripeDashboard, startPayoutSetup } from "@/app/dashboard/payouts/actions";
 import { refreshPayoutStatus } from "@/lib/payments";
 import { stripeConfigured, stripeTestMode } from "@/lib/stripe";
@@ -238,6 +239,10 @@ async function DashboardContent({ searchParams }: { searchParams: SearchParams }
                 );
               })}
             </ul>
+            <details className="mt-4">
+              <summary className="cursor-pointer font-semibold text-green-700 underline">Edit delivery options and charges</summary>
+              <DeliveryForm options={shop.delivery_options ?? []} />
+            </details>
           </section>
 
           {priv && (

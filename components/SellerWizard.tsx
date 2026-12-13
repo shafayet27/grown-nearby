@@ -191,7 +191,7 @@ export default function SellerWizard() {
           {delivery && (
             <div className="mt-3 grid gap-3 sm:grid-cols-[10rem_1fr]">
               <div>
-                <label htmlFor="delivery_fee" className={label}>Fee (£)</label>
+                <label htmlFor="delivery_fee" className={label}>Delivery charge (£) per order</label>
                 <input id="delivery_fee" name="delivery_fee" type="number" min="0" max="50" step="0.01" defaultValue="0" inputMode="decimal" className={field} />
               </div>
               <div>

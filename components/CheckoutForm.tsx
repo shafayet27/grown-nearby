@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { pounds, availableOptions, describeOption } from "@/lib/shop";
+import { pounds, availableOptions, describeOption, type DeliveryOption } from "@/lib/shop";
 import { useBasketRows } from "@/lib/useBasketRows";
 import { placeOrders } from "@/app/checkout/actions";
 import type { BasketRow } from "@/app/basket/actions";
@@ -14,6 +14,7 @@ const label = "mb-1 block font-semibold";
 export default function CheckoutForm({ defaultName, testMode }: { defaultName: string; testMode: boolean }) {
   const { items, rows, loading } = useBasketRows();
   const [chosen, setChosen] = useState<Record<string, string>>({});
+  const [split, setSplit] = useState<Record<string, boolean>>({});
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -48,13 +49,44 @@ export default function CheckoutForm({ defaultName, testMode }: { defaultName: s
     groups.set(row.shop.id, g);
   }
 
-  const plan = Array.from(groups.values()).map((g) => {
-    const noCourier = g.lines.some((l) => !l.row.courier_allowed);
-    const options = availableOptions(g.shop.options, noCourier);
-    const method = chosen[g.shop.id] && options.some((o) => o.method === chosen[g.shop.id]) ? chosen[g.shop.id] : options[0]?.method;
-    const option = options.find((o) => o.method === method);
-    const subtotal = g.lines.reduce((s, l) => s + l.row.price_pence * l.qty, 0);
-    return { ...g, options, method, option, subtotal, fee: option?.fee_pence ?? 0 };
+  // Each seller's items become one order, with one exception: if the basket mixes items that can be
+  // posted (like honey) with ones that can't (like a curry), the buyer may post the first kind as a
+  // separate courier order.
+  type Line = { row: BasketRow; qty: number };
+  type Part = {
+    key: string;
+    shop: BasketRow["shop"];
+    lines: Line[];
+    options: DeliveryOption[];
+    title: string;
+    offer?: { titles: string[]; fee: number };
+  };
+  const parts: Part[] = [];
+  for (const g of groups.values()) {
+    const eligible = g.lines.filter((l) => l.row.courier_allowed);
+    const restricted = g.lines.filter((l) => !l.row.courier_allowed);
+    const courierOption = g.shop.options.find((o) => o.method === "courier");
+    const title = `Order from ${g.shop.name}`;
+    const mixed = Boolean(courierOption) && eligible.length > 0 && restricted.length > 0;
+
+    if (!mixed) {
+      parts.push({ key: g.shop.id, shop: g.shop, lines: g.lines, options: availableOptions(g.shop.options, restricted.length > 0), title });
+      continue;
+    }
+    const offer = { titles: eligible.map((l) => l.row.title), fee: courierOption!.fee_pence };
+    if (!split[g.shop.id]) {
+      parts.push({ key: g.shop.id, shop: g.shop, lines: g.lines, options: availableOptions(g.shop.options, true), title, offer });
+    } else {
+      parts.push({ key: g.shop.id, shop: g.shop, lines: restricted, options: availableOptions(g.shop.options, true), title, offer });
+      parts.push({ key: `${g.shop.id}:courier`, shop: g.shop, lines: eligible, options: [courierOption!], title: `${title}: posted by courier` });
+    }
+  }
+
+  const plan = parts.map((p) => {
+    const method = chosen[p.key] && p.options.some((o) => o.method === chosen[p.key]) ? chosen[p.key] : p.options[0]?.method;
+    const option = p.options.find((o) => o.method === method);
+    const subtotal = p.lines.reduce((sum, l) => sum + l.row.price_pence * l.qty, 0);
+    return { ...p, method, option, subtotal, fee: option?.fee_pence ?? 0 };
   });
 
   const blocked = plan.some((p) => !p.option);
@@ -100,8 +132,8 @@ export default function CheckoutForm({ defaultName, testMode }: { defaultName: s
       )}
 
       {plan.map((p) => (
-        <section key={p.shop.id} className="rounded-2xl border border-green-100">
-          <h2 className="border-b border-green-100 px-4 py-3 font-bold text-green-800">Order from {p.shop.name}</h2>
+        <section key={p.key} className="rounded-2xl border border-green-100">
+          <h2 className="border-b border-green-100 px-4 py-3 font-bold text-green-800">{p.title}</h2>
           <ul className="divide-y divide-green-100 px-4">
             {p.lines.map(({ row, qty }) => (
               <li key={row.id} className="flex justify-between gap-3 py-2 text-sm">
@@ -110,6 +142,21 @@ export default function CheckoutForm({ defaultName, testMode }: { defaultName: s
               </li>
             ))}
           </ul>
+
+          {p.offer && (
+            <label className="mx-4 mb-4 flex items-start gap-3 rounded-xl bg-green-50 p-3 text-sm">
+              <input
+                type="checkbox"
+                checked={Boolean(split[p.shop.id])}
+                onChange={(e) => setSplit({ ...split, [p.shop.id]: e.target.checked })}
+                className="mt-0.5 h-5 w-5 shrink-0 accent-green-700"
+              />
+              <span>
+                Post <strong>{p.offer.titles.join(", ")}</strong> by courier instead ({p.offer.fee === 0 ? "free" : pounds(p.offer.fee)}).
+                That becomes a separate order. Fresh and home-cooked items can’t be posted, so the rest stays collection or delivery by the seller.
+              </span>
+            </label>
+          )}
 
           <fieldset className="border-t border-green-100 p-4">
             <legend className="mb-2 font-semibold">How would you like to get it?</legend>
@@ -125,9 +172,9 @@ export default function CheckoutForm({ defaultName, testMode }: { defaultName: s
                     <label key={o.id} className="flex items-start gap-3 rounded-xl border border-green-100 p-3">
                       <input
                         type="radio"
-                        name={`method-${p.shop.id}`}
+                        name={`method-${p.key}`}
                         checked={p.method === o.method}
-                        onChange={() => setChosen({ ...chosen, [p.shop.id]: o.method })}
+                        onChange={() => setChosen({ ...chosen, [p.key]: o.method })}
                         className="mt-1 h-5 w-5 accent-green-700"
                       />
                       <span className="flex-1">
