@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { categories } from "@/lib/shop";
+import { mainCategories } from "@/lib/shop";
 
 const col = "space-y-2 text-sm";
 const link = "hover:underline";
@@ -18,12 +18,12 @@ export default function Footer() {
           <div>
             <h2 className="mb-3 font-bold">Shop</h2>
             <ul className={col}>
-              {categories.map((c) => (
-                <li key={c}>
-                  <Link href={`/?cat=${encodeURIComponent(c)}`} className={link}>{c}</Link>
+              {mainCategories.map((m) => (
+                <li key={m.slug}>
+                  <Link href={`/?main=${m.slug}`} className={link}>{m.label}</Link>
                 </li>
               ))}
-              <li><Link href="/?organic=1" className={link}>Certified organic</Link></li>
+              <li><Link href="/categories" className={link}>All categories</Link></li>
             </ul>
           </div>
           <div>

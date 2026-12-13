@@ -48,7 +48,7 @@ async function AdminContent() {
   const { data } = await supabase
     .from("listings")
     .select(
-      "id,title,description,category,price_pence,unit,allergens,is_perishable,is_organic,organic_cert_ref,shops(name,area),listing_images(url,position)"
+      "id,title,description,category,subcategory,source,price_pence,unit,allergens,is_perishable,is_organic,organic_cert_ref,shops(name,area),listing_images(url,position)"
     )
     .eq("status", "pending")
     .order("created_at", { ascending: true });

@@ -3,7 +3,7 @@
 import { useActionState, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createListing, updateListing, type ListingState } from "@/app/dashboard/listings/actions";
-import { categories } from "@/lib/shop";
+import { categoryGroups, extraRuleCategories, meatTypes, sellerSources } from "@/lib/shop";
 import { ALLERGENS, UNITS, parseAllergenText } from "@/lib/listing";
 import { uploadPhotos } from "@/lib/photos";
 import PhotoPicker, { type Staged } from "./PhotoPicker";
@@ -17,6 +17,8 @@ export type ListingDefaults = {
   title: string;
   description: string | null;
   category: string;
+  subcategory: string | null;
+  source: string;
   price_pence: number;
   unit: string;
   is_perishable: boolean;
@@ -35,6 +37,7 @@ export default function ListingForm({ listing, userId }: { listing?: ListingDefa
   const parsed = parseAllergenText(listing?.allergens ?? null);
   const [none, setNone] = useState(parsed.none);
   const [organic, setOrganic] = useState(listing?.is_organic ?? false);
+  const [category, setCategory] = useState(listing?.category ?? "");
 
   const [staged, setStaged] = useState<Staged[]>([]);
   const [saving, setSaving] = useState(false);
@@ -108,15 +111,63 @@ export default function ListingForm({ listing, userId }: { listing?: ListingDefa
         <textarea id="description" name="description" defaultValue={listing?.description ?? ""} rows={4} maxLength={1000} className={field} placeholder="What is it, how was it grown or made, when was it picked or baked?" />
       </div>
 
+      <fieldset>
+        <legend className={label}>Where does it come from?</legend>
+        <div className="space-y-2">
+          {sellerSources.map((s) => (
+            <label key={s.slug} className="flex items-start gap-3 rounded-xl border border-green-100 p-3">
+              <input type="radio" name="source" value={s.slug} defaultChecked={listing?.source === s.slug} required className="mt-1 h-5 w-5 accent-green-700" />
+              <span><strong>{s.label}.</strong> {s.help}</span>
+            </label>
+          ))}
+          {listing?.source === "our_own" && (
+            <label className="flex items-start gap-3 rounded-xl border border-green-100 p-3">
+              <input type="radio" name="source" value="our_own" defaultChecked className="mt-1 h-5 w-5 accent-green-700" />
+              <span><strong>Our own product.</strong> Sold by Grown Nearby.</span>
+            </label>
+          )}
+        </div>
+        <p className="mt-2 text-sm text-green-900/70">Organic is set below, and only shows once we’ve checked your certificate.</p>
+      </fieldset>
+
       <div>
         <label htmlFor="category" className={label}>Category</label>
-        <select id="category" name="category" defaultValue={listing?.category ?? ""} required className={field}>
+        <select
+          id="category"
+          name="category"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          required
+          className={field}
+        >
           <option value="" disabled>Choose a category…</option>
-          {categories.map((c) => (
-            <option key={c} value={c}>{c}</option>
+          {categoryGroups.map((g) => (
+            <optgroup key={g.title} label={g.title}>
+              {g.items.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </optgroup>
           ))}
         </select>
       </div>
+
+      {category === "Meat" && (
+        <div>
+          <label htmlFor="subcategory" className={label}>Type of meat</label>
+          <select id="subcategory" name="subcategory" defaultValue={listing?.subcategory ?? ""} required className={field}>
+            <option value="" disabled>Choose…</option>
+            {meatTypes.map((m) => (
+              <option key={m} value={m}>{m}</option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {extraRuleCategories.includes(category) && (
+        <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+          Selling meat, poultry, eggs or dairy can come with extra legal rules on top of food business registration. Check with your local council that you’re allowed to sell this before you list it.
+        </p>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>

@@ -8,6 +8,11 @@ export const UNITS = [
   "per jar",
   "per loaf",
   "per litre",
+  "per portion",
+  "per tray",
+  "per person",
+  "per pack",
+  "per bag",
 ];
 
 // The 14 main allergens that UK food businesses must declare

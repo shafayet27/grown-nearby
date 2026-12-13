@@ -61,7 +61,7 @@ async function EditContent({ params, searchParams }: { params: Params; searchPar
   const { data: row } = await supabase
     .from("listings")
     .select(
-      "id,title,description,category,price_pence,unit,is_perishable,allergens,is_organic,organic_cert_ref,organic_verified,status,active,review_note,listing_images(id,url,position)"
+      "id,title,description,category,subcategory,source,price_pence,unit,is_perishable,allergens,is_organic,organic_cert_ref,organic_verified,status,active,review_note,listing_images(id,url,position)"
     )
     .eq("id", id)
     .eq("shop_id", shop.id)

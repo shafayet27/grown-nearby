@@ -6,13 +6,67 @@ export type DeliveryOption = {
   notes: string | null;
 };
 
-export const categories = ["Veg & fruit", "Eggs & dairy", "Honey & preserves", "Bakes"];
+// Main categories. Organic is a verified claim; the others are chosen by the seller.
+export const mainCategories = [
+  { slug: "organic", label: "Organic", help: "" },
+  { slug: "local_farmers", label: "Local farmers", help: "From a farm or smallholding." },
+  { slug: "home_grown", label: "Home grown", help: "Grown at home, in a garden or on an allotment." },
+  { slug: "our_own", label: "Our own product", help: "" },
+  { slug: "home_cook", label: "Home Cook", help: "Cooked or baked at home." },
+];
+
+// What a seller can choose (Organic is verified separately, and "Our own product" is for the team)
+export const sellerSources = mainCategories.filter((m) => ["local_farmers", "home_grown", "home_cook"].includes(m.slug));
+
+export function sourceLabel(slug: string) {
+  return mainCategories.find((m) => m.slug === slug)?.label ?? "";
+}
+
+// Product categories, in groups (the groups are only used for tidy menus)
+export const categoryGroups = [
+  {
+    title: "Farm and fresh",
+    items: ["Eggs", "Poultry", "Meat", "Vegetables", "Microgreens", "Fruits", "Milk & Dairy products"],
+  },
+  { title: "Pantry and baking", items: ["Honey & Preserves", "Bakery", "Cakes", "Desserts"] },
+  {
+    title: "Home-cooked meals",
+    items: [
+      "Indian", "Thai", "Chinese", "Japanese", "African/Caribbean", "British/European",
+      "Vietnamese", "World Food", "Meal Prep", "Large Parties",
+    ],
+  },
+];
+
+export const categories = categoryGroups.flatMap((g) => g.items);
+
+export const meatTypes = ["Beef", "Pork", "Lamb", "Goat", "Venison"];
+
+// Categories where UK law adds extra rules for sellers (shown as a reminder on the listing form)
+export const extraRuleCategories = ["Meat", "Poultry", "Eggs", "Milk & Dairy products"];
 
 export const categoryEmoji: Record<string, string> = {
-  "Veg & fruit": "🥕",
-  "Eggs & dairy": "🥚",
-  "Honey & preserves": "🍯",
-  Bakes: "🍞",
+  Eggs: "🥚",
+  Poultry: "🍗",
+  Meat: "🥩",
+  Vegetables: "🥕",
+  Microgreens: "🌱",
+  Fruits: "🍎",
+  "Milk & Dairy products": "🥛",
+  "Honey & Preserves": "🍯",
+  Bakery: "🍞",
+  Cakes: "🎂",
+  Desserts: "🍮",
+  Indian: "🍛",
+  Thai: "🥘",
+  Chinese: "🥡",
+  Japanese: "🍣",
+  "African/Caribbean": "🍲",
+  "British/European": "🥧",
+  Vietnamese: "🍜",
+  "World Food": "🌍",
+  "Meal Prep": "🍱",
+  "Large Parties": "🎉",
 };
 
 export function pounds(pence: number) {

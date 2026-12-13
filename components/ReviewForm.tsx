@@ -3,13 +3,15 @@
 
 import { useActionState } from "react";
 import { reviewListing, type ReviewState } from "@/app/admin/actions";
-import { pounds } from "@/lib/shop";
+import { pounds, sourceLabel } from "@/lib/shop";
 
 export type PendingListing = {
   id: string;
   title: string;
   description: string | null;
   category: string;
+  subcategory: string | null;
+  source: string;
   price_pence: number;
   unit: string;
   allergens: string | null;
@@ -43,7 +45,9 @@ export default function ReviewForm({ l }: { l: PendingListing }) {
           <h2 className="text-lg font-bold">{l.title}</h2>
           <p className="text-sm text-green-900/70">{l.shops.name} · Birmingham {l.shops.area}</p>
           <p className="font-semibold text-green-700">{pounds(l.price_pence)} {l.unit}</p>
-          <p className="text-sm">{l.category} · {l.is_perishable ? "Fresh" : "Keeps without refrigeration"}</p>
+          <p className="text-sm">
+            {l.category}{l.subcategory ? ` / ${l.subcategory}` : ""} · {sourceLabel(l.source)} · {l.is_perishable ? "Fresh" : "Keeps without refrigeration"}
+          </p>
           {l.description && <p className="break-words text-sm">{l.description}</p>}
           <p className="break-words text-sm"><strong>Allergens:</strong> {l.allergens || "Not provided"}</p>
           {l.is_organic && (

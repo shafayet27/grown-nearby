@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/auth/server";
-import { categories } from "@/lib/shop";
+import { categories, meatTypes } from "@/lib/shop";
 import { ALLERGENS, UNITS, buildAllergenText } from "@/lib/listing";
 
 export type ListingState = { error?: string; message?: string; id?: string };
@@ -19,6 +19,8 @@ type Values = {
   title: string;
   description: string | null;
   category: string;
+  subcategory: string | null;
+  source: string;
   price_pence: number;
   unit: string;
   is_perishable: boolean;
@@ -36,6 +38,14 @@ function parse(fd: FormData): { error: string } | { values: Values } {
 
   const category = text(fd, "category");
   if (!categories.includes(category)) return { error: "Please choose a category." };
+
+  const source = text(fd, "source");
+  if (!["local_farmers", "home_grown", "home_cook", "our_own"].includes(source)) {
+    return { error: "Please say where this item comes from." };
+  }
+
+  const subcategory = text(fd, "subcategory");
+  if (category === "Meat" && !meatTypes.includes(subcategory)) return { error: "Please choose the type of meat." };
 
   const price = Math.round(parseFloat(text(fd, "price")) * 100);
   if (!Number.isFinite(price) || price < 10 || price > 50000) {
@@ -69,6 +79,8 @@ function parse(fd: FormData): { error: string } | { values: Values } {
       title,
       description: description || null,
       category,
+      subcategory: category === "Meat" ? subcategory : null,
+      source,
       price_pence: price,
       unit,
       is_perishable: perishable === "fresh",

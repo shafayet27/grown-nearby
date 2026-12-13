@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import {
   CARD_SELECT,
+  sourceLabel,
   availableOptions,
   categoryEmoji,
   describeOption,
@@ -20,6 +21,8 @@ type Listing = {
   title: string;
   description: string | null;
   category: string;
+  subcategory: string | null;
+  source: string;
   price_pence: number;
   unit: string;
   is_organic: boolean;
@@ -53,7 +56,7 @@ async function ListingContent({ params }: { params: Params }) {
   const { data, error } = await supabase
     .from("listings")
     .select(
-      "id,shop_id,title,description,category,price_pence,unit,is_organic,organic_verified,organic_cert_ref,is_perishable,allergens," +
+      "id,shop_id,title,description,category,subcategory,source,price_pence,unit,is_organic,organic_verified,organic_cert_ref,is_perishable,allergens," +
         "shops(name,description,delivery_options(id,method,fee_pence,courier,notes)),listing_images(url,position)"
     )
     .eq("id", id)
@@ -85,6 +88,14 @@ async function ListingContent({ params }: { params: Params }) {
         <Link href="/" className="hover:underline">Home</Link>
         {" / "}
         <Link href={`/?cat=${encodeURIComponent(l.category)}`} className="hover:underline">{l.category}</Link>
+        {l.subcategory && (
+          <>
+            {" / "}
+            <Link href={`/?cat=${encodeURIComponent(l.category)}&sub=${encodeURIComponent(l.subcategory)}`} className="hover:underline">
+              {l.subcategory}
+            </Link>
+          </>
+        )}
       </nav>
 
       <div className="grid gap-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:gap-10">
@@ -95,7 +106,9 @@ async function ListingContent({ params }: { params: Params }) {
 
         {/* 2. Buy box: under the photos on mobile, sticky on the right on desktop */}
         <section className="space-y-4 md:col-start-2 md:row-span-2 md:row-start-1 md:sticky md:top-32 md:self-start">
-          <p className="text-sm font-medium text-green-700">{l.shops.name}</p>
+          <p className="text-sm font-medium">
+            <Link href={`/shop/${l.shop_id}`} className="text-green-700 hover:underline">{l.shops.name}</Link>
+          </p>
           <h1 className="text-2xl font-bold leading-tight md:text-3xl">{l.title}</h1>
           <p className="text-3xl font-extrabold">
             {pounds(l.price_pence)}{" "}
@@ -106,6 +119,11 @@ async function ListingContent({ params }: { params: Params }) {
             {l.organic_verified && (
               <span className="rounded-full bg-green-100 px-3 py-1 text-sm font-semibold text-green-800">
                 Certified organic
+              </span>
+            )}
+            {sourceLabel(l.source) && (
+              <span className="rounded-full bg-green-50 px-3 py-1 text-sm font-semibold text-green-900">
+                {sourceLabel(l.source)}
               </span>
             )}
             {l.is_perishable && (
@@ -149,7 +167,7 @@ async function ListingContent({ params }: { params: Params }) {
             {l.description && <p className="mt-2">{l.description}</p>}
             <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
               <dt className="font-semibold">Category</dt>
-              <dd>{l.category}</dd>
+              <dd>{l.category}{l.subcategory ? ` · ${l.subcategory}` : ""}</dd>
               <dt className="font-semibold">Allergens</dt>
               <dd>{l.allergens || "Not provided"}</dd>
               <dt className="font-semibold">Storage</dt>
@@ -172,6 +190,9 @@ async function ListingContent({ params }: { params: Params }) {
             <h2 className="text-xl font-bold">Meet the seller</h2>
             <p className="mt-1 font-semibold text-green-700">{l.shops.name}</p>
             {l.shops.description && <p className="mt-1 text-sm">{l.shops.description}</p>}
+            <Link href={`/shop/${l.shop_id}`} className="mt-3 inline-block rounded-full border-2 border-green-700 px-5 py-2 text-sm font-semibold text-green-700 hover:bg-green-100">
+              Visit the shop
+            </Link>
           </section>
         </div>
       </div>

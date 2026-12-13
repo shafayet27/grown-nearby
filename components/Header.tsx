@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { categories } from "@/lib/shop";
+import { mainCategories } from "@/lib/shop";
 import { SearchIcon } from "./icons";
 import { AccountLinks, AccountNav } from "./AccountNav";
 
@@ -38,16 +38,24 @@ export default function Header() {
 
       <nav aria-label="Categories" className="border-t border-green-100">
         <ul className="no-scrollbar mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 md:justify-center">
-          {categories.map((c) => (
-            <li key={c} className="shrink-0">
+          {mainCategories.map((m) => (
+            <li key={m.slug} className="shrink-0">
               <Link
-                href={`/?cat=${encodeURIComponent(c)}`}
+                href={`/?main=${m.slug}`}
                 className="block border-b-2 border-transparent px-3 py-2.5 text-sm font-medium hover:border-green-700"
               >
-                {c}
+                {m.label}
               </Link>
             </li>
           ))}
+          <li className="shrink-0">
+            <Link
+              href="/categories"
+              className="block border-b-2 border-transparent px-3 py-2.5 text-sm font-semibold text-green-700 hover:border-green-700"
+            >
+              All categories
+            </Link>
+          </li>
         </ul>
       </nav>
     </header>
