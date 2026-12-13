@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { getSeller } from "@/lib/seller";
-import DashboardNav from "./DashboardNav";
+import WorkspaceNav from "./WorkspaceNav";
 
 // Wraps every page under /dashboard. Sellers get the shop manager menu; buyers just see their page.
 export default async function DashboardShell({ children }: { children: React.ReactNode }) {
@@ -27,7 +27,16 @@ export default async function DashboardShell({ children }: { children: React.Rea
             <Link href={`/shop/${shop.id}`} className="text-sm font-semibold text-green-700 underline">View your shop</Link>
           </div>
         </div>
-        <DashboardNav newOrders={count ?? 0} />
+        <WorkspaceNav
+          label="Shop manager"
+          items={[
+            { href: "/dashboard", label: "Overview", icon: "home", exact: true },
+            { href: "/dashboard/orders", label: "Orders", icon: "box", badge: count ?? 0 },
+            { href: "/dashboard/listings", label: "Listings", icon: "tag" },
+            { href: "/dashboard/payments", label: "Payments", icon: "wallet" },
+            { href: "/dashboard/settings", label: "Settings", icon: "gear" },
+          ]}
+        />
       </aside>
       <div className="min-w-0 flex-1">{children}</div>
     </div>

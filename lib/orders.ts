@@ -74,3 +74,8 @@ export function formatDate(iso: string) {
     timeZone: "Europe/London",
   });
 }
+
+// Was this date within the last few days? (Used for "last 7 days" figures.)
+export function withinLastDays(iso: string, days: number) {
+  return Date.now() - new Date(iso).getTime() <= days * 24 * 60 * 60 * 1000;
+}
