@@ -6,7 +6,6 @@ import {
   CARD_SELECT,
   sourceLabel,
   availableOptions,
-  categoryEmoji,
   describeOption,
   pounds,
   type DeliveryOption,
@@ -102,7 +101,7 @@ async function ListingContent({ params }: { params: Params }) {
       <div className="grid gap-6 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:gap-10">
         {/* 1. Photos */}
         <div className="md:col-start-1 md:row-start-1">
-          <Gallery images={images} emoji={categoryEmoji[l.category] ?? "🧺"} title={l.title} />
+          <Gallery images={images} title={l.title} />
         </div>
 
         {/* 2. Buy box: under the photos on mobile, sticky on the right on desktop */}

@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import Link from "next/link";
-import { categoryEmoji, deliveryLabels, pounds } from "@/lib/shop";
+import { deliveryLabels, pounds } from "@/lib/shop";
+import PhotoPlaceholder from "./PhotoPlaceholder";
 import { HeartIcon } from "./icons";
 
 export type CardListing = {
@@ -28,7 +29,7 @@ export default function ListingCard({ l }: { l: CardListing }) {
           {first ? (
             <img src={first.url} alt={l.title} loading="lazy" className="h-full w-full object-cover" />
           ) : (
-            <div className="grid h-full place-items-center text-7xl">{categoryEmoji[l.category] ?? "🧺"}</div>
+            <PhotoPlaceholder />
           )}
           {l.organic_verified && (
             <span className="absolute bottom-2 left-2 rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-green-800">

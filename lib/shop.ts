@@ -51,30 +51,6 @@ export const meatTypes = ["Beef", "Pork", "Lamb", "Goat", "Venison"];
 // Categories where UK law adds extra rules for sellers (shown as a reminder on the listing form)
 export const extraRuleCategories = ["Meat", "Poultry", "Eggs", "Milk & Dairy products"];
 
-export const categoryEmoji: Record<string, string> = {
-  Eggs: "🥚",
-  Poultry: "🍗",
-  Meat: "🥩",
-  Vegetables: "🥕",
-  Microgreens: "🌱",
-  Fruits: "🍎",
-  "Milk & Dairy products": "🥛",
-  "Honey & Preserves": "🍯",
-  Bakery: "🍞",
-  Cakes: "🎂",
-  Desserts: "🍮",
-  Indian: "🍛",
-  Thai: "🥘",
-  Chinese: "🥡",
-  Japanese: "🍣",
-  "African/Caribbean": "🍲",
-  "British/European": "🥧",
-  Vietnamese: "🍜",
-  "World Food": "🌍",
-  "Meal Prep": "🍱",
-  "Large Parties": "🎉",
-};
-
 export function pounds(pence: number) {
   return `£${(pence / 100).toFixed(2)}`;
 }

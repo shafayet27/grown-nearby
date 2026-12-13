@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 import { useState } from "react";
+import PhotoPlaceholder from "./PhotoPlaceholder";
 
 type Slide = { url?: string; tint: string };
 
@@ -8,17 +9,15 @@ const tints = ["bg-green-50", "bg-green-100", "bg-emerald-50"];
 
 export default function Gallery({
   images,
-  emoji,
   title,
 }: {
   images: string[];
-  emoji: string;
   title: string;
 }) {
   // With no photos yet, show three placeholder tiles so the gallery layout can be tested
   const slides: Slide[] = images.length
     ? images.map((url, i) => ({ url, tint: tints[i % 3] }))
-    : tints.map((tint) => ({ tint }));
+    : [{ tint: tints[0] }];
 
   const [active, setActive] = useState(0);
   const current = Math.min(active, slides.length - 1);
@@ -27,7 +26,7 @@ export default function Gallery({
     s.url ? (
       <img src={s.url} alt={title} loading={big ? "eager" : "lazy"} className="h-full w-full object-cover" />
     ) : (
-      <span className={big ? "text-9xl" : "text-3xl"}>{emoji}</span>
+      <PhotoPlaceholder label={big ? "Photo coming soon" : ""} />
     );
 
   return (
@@ -47,7 +46,7 @@ export default function Gallery({
             </div>
           ))}
         </div>
-        <div className="mt-2 flex justify-center gap-1.5" aria-hidden="true">
+        <div className={`mt-2 justify-center gap-1.5 ${slides.length > 1 ? "flex" : "hidden"}`} aria-hidden="true">
           {slides.map((_, i) => (
             <span key={i} className={`h-2 w-2 rounded-full ${i === current ? "bg-green-700" : "bg-green-200"}`} />
           ))}

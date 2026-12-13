@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { getSeller } from "@/lib/seller";
 import { statusChip } from "@/lib/listing";
-import { categoryEmoji, pounds } from "@/lib/shop";
+import { pounds } from "@/lib/shop";
+import PhotoPlaceholder from "@/components/PhotoPlaceholder";
 
 export const metadata: Metadata = { title: "Listings – Grown Nearby" };
 
@@ -123,7 +124,7 @@ async function ListingsContent({ searchParams }: { searchParams: SearchParams })
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={photo.url} alt="" loading="lazy" className="h-full w-full object-cover" />
                     ) : (
-                      categoryEmoji[l.category] ?? "🧺"
+                      <PhotoPlaceholder label="" />
                     )}
                   </span>
                   <span className="min-w-0 flex-1">

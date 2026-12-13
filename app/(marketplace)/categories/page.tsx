@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { categoryEmoji, categoryGroups, mainCategories, meatTypes } from "@/lib/shop";
+import { categoryGroups, mainCategories, meatTypes } from "@/lib/shop";
 
 export const metadata: Metadata = { title: "All categories – Grown Nearby" };
 
@@ -30,10 +30,9 @@ export default function CategoriesPage() {
               <li key={c}>
                 <Link
                   href={`/?cat=${encodeURIComponent(c)}`}
-                  className="flex items-center gap-3 rounded-2xl border border-green-100 p-3 hover:bg-green-50"
+                  className="block rounded-2xl border border-green-100 px-4 py-4 font-medium leading-tight hover:border-green-600 hover:bg-green-50"
                 >
-                  <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-green-50 text-2xl">{categoryEmoji[c]}</span>
-                  <span className="font-medium leading-tight">{c}</span>
+                  {c}
                 </Link>
                 {c === "Meat" && (
                   <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 px-1 text-sm">

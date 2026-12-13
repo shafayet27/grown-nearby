@@ -2,7 +2,8 @@
 /* eslint-disable @next/next/no-img-element */
 
 import Link from "next/link";
-import { categoryEmoji, pounds } from "@/lib/shop";
+import { pounds } from "@/lib/shop";
+import PhotoPlaceholder from "./PhotoPlaceholder";
 import { removeFromBasket, setQuantity } from "@/lib/basket";
 import { useBasketRows } from "@/lib/useBasketRows";
 import type { BasketRow } from "@/app/basket/actions";
@@ -66,7 +67,7 @@ export default function BasketView() {
               {g.lines.map(({ row, qty }) => (
                 <li key={row.id} className="flex gap-3 p-4">
                   <Link href={`/listing/${row.id}`} className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-green-50 text-4xl">
-                    {row.photo ? <img src={row.photo} alt="" loading="lazy" className="h-full w-full object-cover" /> : categoryEmoji[row.category] ?? "🧺"}
+                    {row.photo ? <img src={row.photo} alt="" loading="lazy" className="h-full w-full object-cover" /> : <PhotoPlaceholder label="" />}
                   </Link>
                   <div className="min-w-0 flex-1">
                     <Link href={`/listing/${row.id}`} className="block font-semibold hover:underline">{row.title}</Link>
