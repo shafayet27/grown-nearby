@@ -53,19 +53,16 @@ export default function CategoryMenu() {
           className="absolute inset-x-0 top-full z-30 max-h-[75vh] overflow-y-auto border-t border-green-100 bg-white shadow-xl"
         >
           <nav aria-label="All categories" className="px-4 py-1">
-            <details className="group border-b border-green-100">
-              <summary className={summary}>
-                Shop by who made it
-                <span className="transition-transform group-open:rotate-180"><ChevronIcon /></span>
-              </summary>
-              <ul className="pb-2">
-                {mainCategories.map((m) => (
-                  <li key={m.slug}>
-                    <Link href={`/?main=${m.slug}`} onClick={close} className={item}>{m.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </details>
+            {/* Our main categories sit at the top as plain links, with no dropdown */}
+            <ul className="border-b border-green-100 py-2">
+              {mainCategories.map((m) => (
+                <li key={m.slug}>
+                  <Link href={`/?main=${m.slug}`} onClick={close} className={`${item} font-semibold`}>
+                    {m.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
 
             {categoryGroups.map((g) => (
               <details key={g.title} className="group border-b border-green-100">
