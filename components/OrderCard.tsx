@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { pounds } from "@/lib/shop";
 import { formatDate, methodLabel, readyLabel, statusInfo, type OrderRow } from "@/lib/orders";
 import { payNow, retryPayout } from "@/app/orders/actions";
@@ -107,6 +108,20 @@ export default function OrderCard({ order: o, role }: { order: OrderRow; role: "
             <input type="hidden" name="id" value={o.id} />
             <button className="w-full rounded-full bg-green-700 px-6 py-2.5 font-semibold text-white hover:bg-green-800 sm:w-auto">Retry payout</button>
           </form>
+        </footer>
+      )}
+
+      {role === "buyer" && (paid || o.payment_status === "refunded") && (
+        <footer className="border-t border-green-100 px-4 py-3">
+          <Link href={`/orders/${o.id}/receipt`} className="text-sm font-semibold text-green-700 underline">View receipt</Link>
+        </footer>
+      )}
+
+      {role === "seller" && paid && o.status !== "cancelled" && (
+        <footer className="border-t border-green-100 px-4 py-3">
+          <Link href={`/dashboard/orders/${o.id}/note`} target="_blank" className="text-sm font-semibold text-green-700 underline">
+            Print delivery note (with allergens)
+          </Link>
         </footer>
       )}
     </article>

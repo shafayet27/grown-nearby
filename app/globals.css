@@ -49,3 +49,13 @@ select:focus-visible {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Receipts and delivery notes: tidy margins when printed or saved as PDF */
+@page {
+  margin: 14mm;
+}
+@media print {
+  body {
+    background: #ffffff;
+  }
+}
