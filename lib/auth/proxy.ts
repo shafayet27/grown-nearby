@@ -32,7 +32,8 @@ export async function updateSession(request: NextRequest) {
     path.startsWith("/dashboard") ||
     path.startsWith("/admin") ||
     path.startsWith("/checkout") ||
-    path.startsWith("/orders");
+    path.startsWith("/orders") ||
+    path.startsWith("/account");
 
   if (!signedIn && needsLogin) {
     const url = request.nextUrl.clone();

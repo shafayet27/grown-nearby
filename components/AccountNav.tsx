@@ -9,11 +9,12 @@ const iconLink = "grid h-10 w-10 place-items-center rounded-full text-green-900 
 const textLink = "hidden rounded-full px-3 py-2 text-sm font-medium hover:bg-green-50";
 
 // Pure layout: used as the loading placeholder (signed out) and as the real thing
-export function AccountLinks({ signedIn }: { signedIn: boolean }) {
+export function AccountLinks({ signedIn, seller = false }: { signedIn: boolean; seller?: boolean }) {
+  const home = seller ? "/dashboard" : "/account";
   return (
     <nav className="ml-auto flex items-center gap-1 md:ml-0" aria-label="Account">
-      <Link href={signedIn ? "/dashboard" : "/sell"} className={`${textLink} lg:block`}>
-        {signedIn ? "My account" : "Sell on Grown Nearby"}
+      <Link href={signedIn ? home : "/sell"} className={`${textLink} lg:block`}>
+        {signedIn ? (seller ? "Shop manager" : "My account") : "Sell on Grown Nearby"}
       </Link>
       {signedIn ? (
         <>
@@ -29,8 +30,8 @@ export function AccountLinks({ signedIn }: { signedIn: boolean }) {
         <HeartIcon />
       </Link>
       <Link
-        href={signedIn ? "/dashboard" : "/login"}
-        aria-label={signedIn ? "My account" : "Sign in"}
+        href={signedIn ? home : "/login"}
+        aria-label={signedIn ? (seller ? "Shop manager" : "My account") : "Sign in"}
         className={`${iconLink} md:hidden`}
       >
         <UserIcon />
@@ -45,5 +46,11 @@ export async function AccountNav() {
   await connection();
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  return <AccountLinks signedIn={Boolean(data?.claims)} />;
+  const userId = data?.claims?.sub;
+  let seller = false;
+  if (userId) {
+    const { data: shop } = await supabase.from("shops").select("id").eq("owner_id", userId).maybeSingle();
+    seller = Boolean(shop);
+  }
+  return <AccountLinks signedIn={Boolean(userId)} seller={seller} />;
 }

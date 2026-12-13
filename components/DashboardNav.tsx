@@ -17,7 +17,7 @@ export default function DashboardNav({ newOrders }: { newOrders: number }) {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Shop manager" className="no-scrollbar flex gap-1 overflow-x-auto border-b border-green-100 px-4 py-2 md:flex-col md:border-b-0 md:px-0 md:py-0">
+    <nav aria-label="Shop manager" className="no-scrollbar sticky top-14 z-10 flex gap-1 overflow-x-auto border-b border-green-100 bg-white px-4 py-2 md:static md:flex-col md:border-b-0 md:px-0 md:py-0">
       {items.map((item) => {
         const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
         const Icon = item.icon;
