@@ -39,11 +39,11 @@ const columns = [
 // A short footer: four headings that open to show their links
 export default function Footer() {
   return (
-    <footer className="mt-12 bg-green-900 text-green-50">
+    <footer className="mt-12 border-t border-green-100 bg-green-50 text-green-900">
       <div className="mx-auto max-w-7xl px-4">
         <div className="grid md:grid-cols-4 md:gap-x-8">
           {columns.map((c) => (
-            <details key={c.title} className="group border-b border-green-50/15 md:border-b-0">
+            <details key={c.title} className="group border-b border-green-200 md:border-b-0">
               <summary className="flex cursor-pointer list-none items-center justify-between py-4 font-bold marker:hidden [&::-webkit-details-marker]:hidden">
                 {c.title}
                 <span className="transition-transform group-open:rotate-180">
@@ -61,9 +61,9 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-green-50/15 py-4 text-sm md:mt-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-green-200 py-4 text-sm md:mt-2">
           <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span className="rounded-full bg-green-50/10 px-3 py-1">Birmingham, United Kingdom</span>
+            <span className="rounded-full bg-white px-3 py-1">Birmingham, United Kingdom</span>
             <span>© 2026 Grown Nearby</span>
           </span>
           <span className="flex flex-wrap gap-x-4 gap-y-1">

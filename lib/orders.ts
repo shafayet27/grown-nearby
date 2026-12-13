@@ -48,11 +48,11 @@ export function statusInfo(status: string, method: string) {
     case "placed":
       return { text: "Placed", cls: "bg-amber-100 text-amber-900" };
     case "confirmed":
-      return { text: "Confirmed", cls: "bg-blue-100 text-blue-900" };
+      return { text: "Confirmed", cls: "bg-green-100 text-green-900" };
     case "ready":
-      return { text: readyLabel(method), cls: "bg-green-100 text-green-800" };
+      return { text: readyLabel(method), cls: "bg-white text-green-800 ring-1 ring-inset ring-green-700" };
     case "completed":
-      return { text: "Completed", cls: "bg-green-200 text-green-900" };
+      return { text: "Completed", cls: "bg-green-700 text-white" };
     default:
       return { text: "Cancelled", cls: "bg-gray-100 text-gray-700" };
   }

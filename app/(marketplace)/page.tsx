@@ -28,8 +28,6 @@ const mainCategoryText: Record<string, string> = {
   our_own: "Picked by the Grown Nearby team.",
 };
 
-const mainTints = ["bg-green-800 text-white", "bg-green-700 text-white", "bg-green-600 text-white", "bg-emerald-700 text-white", "bg-teal-700 text-white"];
-
 const sellerSteps = [
   { title: "Open your shop", text: "Create a free seller account, name your shop and add your address. It takes a few minutes, and your address stays private." },
   { title: "Add your listings", text: "Add photos, a price and the allergens for what you grow, bake or cook. We check each listing before it goes live." },
@@ -160,7 +158,7 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
           className="relative overflow-hidden rounded-3xl"
           style={{
             backgroundImage:
-              "linear-gradient(90deg, rgba(20,83,45,0.94) 0%, rgba(20,83,45,0.78) 50%, rgba(20,83,45,0.25) 100%), url(/images/hero.jpg), linear-gradient(135deg, #14532d 0%, #15803d 55%, #4d7c0f 100%)",
+              "linear-gradient(90deg, rgba(23,79,49,0.94) 0%, rgba(23,79,49,0.78) 50%, rgba(23,79,49,0.25) 100%), url(/images/hero.jpg), linear-gradient(135deg, #174f31 0%, #1f6b40 100%)",
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
@@ -198,14 +196,14 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
       <section id="browse" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-6 sm:py-10">
         <h2 className="text-2xl font-extrabold text-green-900 sm:text-3xl">Shop by who made it</h2>
         <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-          {mainCategories.map((m, i) => (
+          {mainCategories.map((m) => (
             <li key={m.slug}>
               <Link
                 href={`/?main=${m.slug}`}
-                className={`flex h-full min-h-32 flex-col justify-between rounded-2xl p-5 transition hover:-translate-y-0.5 hover:shadow-lg ${mainTints[i % mainTints.length]}`}
+                className="flex h-full min-h-32 flex-col justify-between rounded-2xl bg-green-50 p-5 transition hover:bg-green-100"
               >
-                <span className="text-xl font-bold">{m.label}</span>
-                <span className="mt-2 text-sm text-white/85">{mainCategoryText[m.slug]}</span>
+                <span className="text-xl font-bold text-green-900">{m.label}</span>
+                <span className="mt-2 text-sm text-green-900/70">{mainCategoryText[m.slug]}</span>
               </Link>
             </li>
           ))}

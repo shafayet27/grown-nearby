@@ -58,5 +58,5 @@ export function statusChip(l: { status: string; active: boolean }) {
   if (l.status === "pending") return { text: "Waiting for approval", cls: "bg-amber-100 text-amber-900" };
   if (l.status === "rejected") return { text: "Not approved", cls: "bg-red-100 text-red-800" };
   if (!l.active) return { text: "Hidden", cls: "bg-gray-100 text-gray-700" };
-  return { text: "Live", cls: "bg-green-100 text-green-800" };
+  return { text: "Live", cls: "bg-green-700 text-white" };
 }

@@ -1,19 +1,41 @@
 @import "tailwindcss";
 
+/*
+  Colours. The site uses ONE brand colour (a deep green) plus neutrals, like Etsy and Amazon do.
+  To keep every existing class working, the "green" scale is set up like this:
+    green-50 to green-500  = neutral greys (backgrounds, borders, muted text)
+    green-600 to green-800 = the brand green (buttons, links, focus)
+    green-900 / 950        = near-black text
+  Change the brand green here and the whole site follows.
+*/
+@theme {
+  --color-green-50: #f7f7f7;
+  --color-green-100: #ececec;
+  --color-green-200: #d9d9d9;
+  --color-green-300: #bcbcbc;
+  --color-green-400: #8c8c8c;
+  --color-green-500: #6b6b6b;
+  --color-green-600: #2b7a4b;
+  --color-green-700: #1f6b40;
+  --color-green-800: #174f31;
+  --color-green-900: #222222;
+  --color-green-950: #111111;
+}
+
 :root {
   color-scheme: light;
 }
 
 body {
   background: #ffffff;
-  color: #14301c;
+  color: #222222;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 a:focus-visible,
 button:focus-visible,
 select:focus-visible {
-  outline: 3px solid #15803d;
+  outline: 3px solid #1f6b40;
   outline-offset: 2px;
 }
 

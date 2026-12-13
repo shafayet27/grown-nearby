@@ -37,7 +37,7 @@ type OrderRow = {
 
 function Stat({ label, value, hint, href, tone }: { label: string; value: string; hint?: string; href?: string; tone?: "alert" }) {
   const inner = (
-    <div className={`h-full rounded-2xl border p-4 ${tone === "alert" ? "border-pink-300 bg-pink-50" : "border-green-100 bg-white"} ${href ? "hover:shadow-md" : ""}`}>
+    <div className={`h-full rounded-2xl border p-4 ${tone === "alert" ? "border-red-300 bg-red-50" : "border-green-100 bg-white"} ${href ? "hover:shadow-md" : ""}`}>
       <p className="text-sm text-green-900/70">{label}</p>
       <p className="mt-1 text-2xl font-extrabold text-green-900 sm:text-3xl">{value}</p>
       {hint && <p className="mt-1 text-xs text-green-900/60">{hint}</p>}

@@ -46,7 +46,7 @@ export default function WorkspaceNav({ items, label }: { items: NavItem[]; label
             <Icon />
             <span>{item.label}</span>
             {item.badge ? (
-              <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-xs font-bold ${active ? "bg-white text-green-800" : "bg-pink-600 text-white"}`}>
+              <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-xs font-bold ${active ? "bg-white text-green-800" : "bg-red-600 text-white"}`}>
                 {item.badge}
               </span>
             ) : null}

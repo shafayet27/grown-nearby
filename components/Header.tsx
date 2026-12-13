@@ -7,7 +7,7 @@ import CategoryMenu from "./CategoryMenu";
 
 export default function Header() {
   return (
-    <header className="sticky top-0 z-20 bg-white shadow-[0_1px_0_0_#dcfce7]">
+    <header className="sticky top-0 z-20 bg-white shadow-[0_1px_0_0_#e5e5e5]">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
         <CategoryMenu />
         <Link href="/" className="text-2xl font-extrabold tracking-tight text-green-700">

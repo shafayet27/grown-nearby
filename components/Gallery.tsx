@@ -5,7 +5,7 @@ import PhotoPlaceholder from "./PhotoPlaceholder";
 
 type Slide = { url?: string; tint: string };
 
-const tints = ["bg-green-50", "bg-green-100", "bg-emerald-50"];
+const tints = ["bg-green-50", "bg-green-100", "bg-green-50"];
 
 export default function Gallery({
   images,
