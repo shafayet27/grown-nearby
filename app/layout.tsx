@@ -1,10 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
-import SellerHeader from "@/components/SellerHeader";
-import SellerFooter from "@/components/SellerFooter";
-import SiteChrome from "@/components/SiteChrome";
 
 export const metadata: Metadata = {
   title: "Grown Nearby – home-grown food from Birmingham growers",
@@ -22,9 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-GB">
       <body className="flex min-h-screen flex-col">
-        <SiteChrome header={<Header />} footer={<Footer />} sellerHeader={<SellerHeader />} sellerFooter={<SellerFooter />}>
-          {children}
-        </SiteChrome>
+        {children}
       </body>
     </html>
   );
