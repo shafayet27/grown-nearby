@@ -33,7 +33,7 @@ export default async function AdminShell({ children }: { children: React.ReactNo
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col md:flex-row md:gap-4 md:px-4 md:py-6">
-      <aside className="md:sticky md:top-20 md:h-fit md:w-60 md:shrink-0">
+      <aside className="print:hidden md:sticky md:top-20 md:h-fit md:w-60 md:shrink-0">
         <div className="hidden items-center gap-3 px-1 pb-4 md:flex">
           <div aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-green-900 text-white">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3 4 6v6c0 4.5 3.2 8 8 9 4.8-1 8-4.5 8-9V6l-8-3z" /></svg>
@@ -50,6 +50,7 @@ export default async function AdminShell({ children }: { children: React.ReactNo
             { href: "/admin/listings", label: "Listings", icon: "tag", badge: pending ?? 0 },
             { href: "/admin/orders", label: "Orders", icon: "box", badge: attention ?? 0 },
             { href: "/admin/sellers", label: "Sellers", icon: "people" },
+            { href: "/admin/reports", label: "Reports", icon: "chart" },
             { href: "/admin/settings", label: "Settings", icon: "gear" },
           ]}
         />

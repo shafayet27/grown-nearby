@@ -17,7 +17,7 @@ export default async function DashboardShell({ children }: { children: React.Rea
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col md:flex-row md:gap-4 md:px-4 md:py-6">
-      <aside className="md:sticky md:top-20 md:h-fit md:w-60 md:shrink-0">
+      <aside className="print:hidden md:sticky md:top-20 md:h-fit md:w-60 md:shrink-0">
         <div className="hidden items-center gap-3 px-1 pb-4 md:flex">
           <div aria-hidden="true" className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-green-700 text-xl font-extrabold text-white">
             {shop.name.charAt(0).toUpperCase()}
@@ -34,6 +34,7 @@ export default async function DashboardShell({ children }: { children: React.Rea
             { href: "/dashboard/orders", label: "Orders", icon: "box", badge: count ?? 0 },
             { href: "/dashboard/listings", label: "Listings", icon: "tag" },
             { href: "/dashboard/payments", label: "Payments", icon: "wallet" },
+            { href: "/dashboard/reports", label: "Reports", icon: "chart" },
             { href: "/dashboard/settings", label: "Settings", icon: "gear" },
           ]}
         />

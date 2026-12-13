@@ -107,3 +107,11 @@ export const ChevronIcon = () => (
     <path d="m6 9 6 6 6-6" />
   </svg>
 );
+
+export const ChartIcon = () => (
+  <svg {...base}>
+    <path d="M4 20V4" />
+    <path d="M4 20h16" />
+    <path d="M8 16v-5M13 16V8M18 16v-8" />
+  </svg>
+);

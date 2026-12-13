@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BoxIcon, GearIcon, HomeIcon, PeopleIcon, ShieldIcon, TagIcon, WalletIcon } from "./icons";
+import { BoxIcon, ChartIcon, GearIcon, HomeIcon, PeopleIcon, ShieldIcon, TagIcon, WalletIcon } from "./icons";
 
 const ICONS = {
   home: HomeIcon,
   box: BoxIcon,
   tag: TagIcon,
   wallet: WalletIcon,
+  chart: ChartIcon,
   gear: GearIcon,
   people: PeopleIcon,
   shield: ShieldIcon,

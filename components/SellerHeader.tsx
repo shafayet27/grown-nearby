@@ -5,7 +5,7 @@ import ShopLink from "./ShopLink";
 
 export default function SellerHeader({ badge = "Shop manager", showShopLink = true }: { badge?: string; showShopLink?: boolean }) {
   return (
-    <header className="sticky top-0 z-20 border-b border-green-100 bg-white">
+    <header className="print:hidden sticky top-0 z-20 border-b border-green-100 bg-white">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4">
         <Link href="/" className="text-xl font-extrabold tracking-tight text-green-700">
           Grown Nearby
