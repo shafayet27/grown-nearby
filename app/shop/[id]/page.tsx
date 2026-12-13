@@ -56,7 +56,7 @@ async function ShopContent({ params }: { params: Params }) {
   const listings = (listingData ?? []) as unknown as CardListing[];
 
   // Courier only applies to items that keep without refrigeration
-  const hasKeepers = listings.some((l) => !l.is_perishable);
+  const hasKeepers = listings.some((l) => l.courier_allowed);
   const options = (shop.delivery_options ?? []).filter((o) => o.method !== "courier" || hasKeepers);
 
   return (

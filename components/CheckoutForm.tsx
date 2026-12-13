@@ -49,8 +49,8 @@ export default function CheckoutForm({ defaultName, testMode }: { defaultName: s
   }
 
   const plan = Array.from(groups.values()).map((g) => {
-    const perishable = g.lines.some((l) => l.row.is_perishable);
-    const options = availableOptions(g.shop.options, perishable);
+    const noCourier = g.lines.some((l) => !l.row.courier_allowed);
+    const options = availableOptions(g.shop.options, noCourier);
     const method = chosen[g.shop.id] && options.some((o) => o.method === chosen[g.shop.id]) ? chosen[g.shop.id] : options[0]?.method;
     const option = options.find((o) => o.method === method);
     const subtotal = g.lines.reduce((s, l) => s + l.row.price_pence * l.qty, 0);

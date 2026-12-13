@@ -12,13 +12,14 @@ export type CardListing = {
   is_organic: boolean;
   organic_verified: boolean;
   is_perishable: boolean;
+  courier_allowed: boolean;
   shops: { name: string; delivery_options: { method: string }[] };
   listing_images: { url: string; position: number }[];
 };
 
 export default function ListingCard({ l }: { l: CardListing }) {
   const first = [...(l.listing_images ?? [])].sort((a, b) => a.position - b.position)[0];
-  const labels = deliveryLabels(l.shops?.delivery_options ?? [], l.is_perishable);
+  const labels = deliveryLabels(l.shops?.delivery_options ?? [], !l.courier_allowed);
 
   return (
     <div className="group relative">

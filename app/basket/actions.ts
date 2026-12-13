@@ -10,6 +10,7 @@ export type BasketRow = {
   price_pence: number;
   unit: string;
   is_perishable: boolean;
+  courier_allowed: boolean;
   photo: string | null;
   shop: { id: string; name: string; area: string; options: DeliveryOption[] };
 };
@@ -25,7 +26,7 @@ export async function loadBasket(ids: string[]): Promise<BasketRow[]> {
   const { data } = await supabase
     .from("listings")
     .select(
-      "id,title,category,price_pence,unit,is_perishable," +
+      "id,title,category,price_pence,unit,is_perishable,courier_allowed," +
         "shops(id,name,area,delivery_options(id,method,fee_pence,courier,notes)),listing_images(url,position)"
     )
     .in("id", clean)
@@ -39,6 +40,7 @@ export async function loadBasket(ids: string[]): Promise<BasketRow[]> {
     price_pence: number;
     unit: string;
     is_perishable: boolean;
+    courier_allowed: boolean;
     shops: { id: string; name: string; area: string; delivery_options: DeliveryOption[] };
     listing_images: { url: string; position: number }[];
   };
@@ -50,6 +52,7 @@ export async function loadBasket(ids: string[]): Promise<BasketRow[]> {
     price_pence: l.price_pence,
     unit: l.unit,
     is_perishable: l.is_perishable,
+    courier_allowed: l.courier_allowed,
     photo: [...(l.listing_images ?? [])].sort((a, b) => a.position - b.position)[0]?.url ?? null,
     shop: { id: l.shops.id, name: l.shops.name, area: l.shops.area, options: l.shops.delivery_options ?? [] },
   }));

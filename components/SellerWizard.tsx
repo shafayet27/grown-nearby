@@ -208,7 +208,7 @@ export default function SellerWizard() {
             I post it by courier (Evri or DPD)
           </label>
           <p className="mt-1 text-sm text-green-900/70">
-            Courier is only offered on items that keep without refrigeration, like honey or jam. Fresh food is never offered by courier.
+            Courier is only offered on items that keep without refrigeration, like honey or jam. Fresh food, home-cooked meals, meat, poultry, eggs and dairy are never sent by courier.
           </p>
           {courier && (
             <div className="mt-3 grid gap-3 sm:grid-cols-3">

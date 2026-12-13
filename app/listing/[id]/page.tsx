@@ -29,6 +29,7 @@ type Listing = {
   organic_verified: boolean;
   organic_cert_ref: string | null;
   is_perishable: boolean;
+  courier_allowed: boolean;
   allergens: string | null;
   shops: { name: string; description: string | null; delivery_options: DeliveryOption[] };
   listing_images: { url: string; position: number }[];
@@ -56,7 +57,7 @@ async function ListingContent({ params }: { params: Params }) {
   const { data, error } = await supabase
     .from("listings")
     .select(
-      "id,shop_id,title,description,category,subcategory,source,price_pence,unit,is_organic,organic_verified,organic_cert_ref,is_perishable,allergens," +
+      "id,shop_id,title,description,category,subcategory,source,price_pence,unit,is_organic,organic_verified,organic_cert_ref,is_perishable,courier_allowed,allergens," +
         "shops(name,description,delivery_options(id,method,fee_pence,courier,notes)),listing_images(url,position)"
     )
     .eq("id", id)
@@ -68,8 +69,8 @@ async function ListingContent({ params }: { params: Params }) {
   const l = data as unknown as Listing;
 
   const allOptions = l.shops.delivery_options ?? [];
-  const options = availableOptions(allOptions, l.is_perishable);
-  const courierHidden = l.is_perishable && allOptions.some((o) => o.method === "courier");
+  const options = availableOptions(allOptions, !l.courier_allowed);
+  const courierHidden = !l.courier_allowed && allOptions.some((o) => o.method === "courier");
   const images = [...(l.listing_images ?? [])].sort((a, b) => a.position - b.position).map((i) => i.url);
 
   const { data: moreData } = await supabase
@@ -152,7 +153,7 @@ async function ListingContent({ params }: { params: Params }) {
             </ul>
             {courierHidden && (
               <p className="mt-2 text-xs text-green-900/70">
-                Courier delivery isn’t offered for this item because it’s fresh food.
+                Courier delivery isn’t offered for this item. Fresh and home-cooked food is collected, or delivered by the seller.
               </p>
             )}
           </div>

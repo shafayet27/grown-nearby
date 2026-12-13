@@ -3,7 +3,7 @@
 import { useActionState, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createListing, updateListing, type ListingState } from "@/app/dashboard/listings/actions";
-import { categoryGroups, extraRuleCategories, meatTypes, sellerSources } from "@/lib/shop";
+import { categoryGroups, extraRuleCategories, meatTypes, noCourierCategories, sellerSources } from "@/lib/shop";
 import { ALLERGENS, UNITS, parseAllergenText } from "@/lib/listing";
 import { uploadPhotos } from "@/lib/photos";
 import PhotoPicker, { type Staged } from "./PhotoPicker";
@@ -163,6 +163,12 @@ export default function ListingForm({ listing, userId }: { listing?: ListingDefa
         </div>
       )}
 
+      {noCourierCategories.includes(category) && (
+        <p className="rounded-xl bg-green-50 p-3 text-sm text-green-900">
+          Buyers can collect this from you, or you can deliver it yourself. It’s never sent by courier. Make sure you’ve turned on collection or delivery in your shop settings.
+        </p>
+      )}
+
       {extraRuleCategories.includes(category) && (
         <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
           Selling meat, poultry, eggs or dairy can come with extra legal rules on top of food business registration. Check with your local council that you’re allowed to sell this before you list it.
@@ -194,7 +200,7 @@ export default function ListingForm({ listing, userId }: { listing?: ListingDefa
           </label>
           <label className="flex items-start gap-3 rounded-xl border border-green-100 p-3">
             <input type="radio" name="perishable" value="keeps" defaultChecked={listing ? !listing.is_perishable : false} className="mt-1 h-5 w-5 accent-green-700" />
-            <span><strong>Keeps without refrigeration.</strong> Honey, jam, sealed shelf-stable items. Can also be sent by courier if you offer it.</span>
+            <span><strong>Keeps without refrigeration.</strong> Honey, jam, sealed shelf-stable items. Can also be sent by courier if you offer it. (Home-cooked food, meat, poultry, eggs and dairy are never sent by courier.)</span>
           </label>
         </div>
       </fieldset>

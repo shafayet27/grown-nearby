@@ -40,6 +40,12 @@ export const categoryGroups = [
 
 export const categories = categoryGroups.flatMap((g) => g.items);
 
+// Shown as a reminder on the listing form. The database makes the real decision (courier_allowed).
+export const noCourierCategories = [
+  "Indian", "Thai", "Chinese", "Japanese", "African/Caribbean", "British/European", "Vietnamese", "World Food",
+  "Meal Prep", "Large Parties", "Cakes", "Desserts", "Bakery", "Meat", "Poultry", "Eggs", "Milk & Dairy products",
+];
+
 export const meatTypes = ["Beef", "Pork", "Lamb", "Goat", "Venison"];
 
 // Categories where UK law adds extra rules for sellers (shown as a reminder on the listing form)
@@ -74,8 +80,8 @@ export function pounds(pence: number) {
 }
 
 // Perishable items can never be sent by courier.
-export function availableOptions(options: DeliveryOption[], perishable: boolean) {
-  return options.filter((o) => !(perishable && o.method === "courier"));
+export function availableOptions(options: DeliveryOption[], noCourier: boolean) {
+  return options.filter((o) => !(noCourier && o.method === "courier"));
 }
 
 export function describeOption(o: DeliveryOption) {
@@ -87,16 +93,16 @@ export function describeOption(o: DeliveryOption) {
 }
 
 // Short labels shown on listing cards
-export function deliveryLabels(options: { method: string }[], perishable: boolean) {
+export function deliveryLabels(options: { method: string }[], noCourier: boolean) {
   const has = (m: string) => options.some((o) => o.method === m);
   const out: string[] = [];
   if (has("collection")) out.push("Collection");
   if (has("seller_delivery")) out.push("Local delivery");
-  if (has("courier") && !perishable) out.push("Courier");
+  if (has("courier") && !noCourier) out.push("Courier");
   return out;
 }
 
 // Fields needed to draw a listing card (used by the home page and "more from this shop")
 export const CARD_SELECT =
-  "id,title,category,price_pence,unit,is_organic,organic_verified,is_perishable," +
+  "id,title,category,price_pence,unit,is_organic,organic_verified,is_perishable,courier_allowed," +
   "shops(name,delivery_options(method)),listing_images(url,position)";
