@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState } from "react";
+import Link from "next/link";
 import { createShop, type ShopState } from "@/app/sell/actions";
 
 const field =
@@ -54,6 +55,7 @@ export default function SellerWizard() {
       if (courier && bad("courier_fee")) return "Please enter a postage charge between £0 and £50.";
     }
     if (s === 3 && !fd.get("confirm_food")) return "Please confirm your food business registration.";
+    if (s === 3 && !fd.get("accept_seller_terms")) return "Please accept the Seller terms to open your shop.";
     return "";
   }
 
@@ -246,6 +248,12 @@ export default function SellerWizard() {
           <input type="checkbox" name="confirm_food" className="mt-1 h-5 w-5 shrink-0 accent-green-700" />
           <span>
             I’m registered as a food business with my local council, or I’ll register at least 28 days before I start selling.
+          </span>
+        </label>
+        <label className="flex items-start gap-3 rounded-2xl bg-green-50 p-4">
+          <input type="checkbox" name="accept_seller_terms" className="mt-1 h-5 w-5 shrink-0 accent-green-700" />
+          <span>
+            I have read and agree to the <Link href="/seller-terms" target="_blank" className="font-semibold text-green-700 underline">Seller terms</Link>, and I understand I’m responsible for the food I sell, for allergen information, and for delivering orders.
           </span>
         </label>
       </div>

@@ -10,9 +10,9 @@ export default function SellerFooter({ admin = false }: { admin?: boolean }) {
             <a href="https://dashboard.stripe.com" target="_blank" rel="noreferrer" className="hover:underline">Stripe dashboard</a>
           ) : (
             <>
-              <Link href="/coming-soon" className="hover:underline">Seller help</Link>
-              <Link href="/coming-soon" className="hover:underline">Seller terms</Link>
-              <Link href="/coming-soon" className="hover:underline">Contact us</Link>
+              <Link href="/help#sellers" className="hover:underline">Seller help</Link>
+              <Link href="/seller-terms" className="hover:underline">Seller terms</Link>
+              <Link href="/contact" className="hover:underline">Contact us</Link>
             </>
           )}
           <Link href="/" className="font-semibold text-green-700 hover:underline">Back to the marketplace</Link>

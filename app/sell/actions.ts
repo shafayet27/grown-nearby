@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/auth/server";
 import { checkArea, tidyPostcode } from "@/lib/postcode";
+import { business } from "@/lib/business";
 
 export type ShopState = { error?: string };
 export type AddressState = { error?: string; message?: string };
@@ -37,6 +38,8 @@ export async function createShop(_prev: ShopState, formData: FormData): Promise<
   if (!formData.get("confirm_food")) {
     return { error: "Please confirm your food business registration to open your shop." };
   }
+
+  if (!formData.get("accept_seller_terms")) return { error: "Please accept the Seller terms to open your shop." };
 
   const area = await checkArea(pc);
   if (!area.ok) return { error: area.error };
@@ -76,6 +79,11 @@ export async function createShop(_prev: ShopState, formData: FormData): Promise<
     if (error.code === "23505") return { error: "You already have a shop." };
     return { error: "Something went wrong setting up your shop. Please try again." };
   }
+
+  // Keep a record of when the seller terms were accepted, and which version
+  await supabase.auth.updateUser({
+    data: { seller_terms_accepted_at: new Date().toISOString(), seller_terms_version: business.version },
+  });
 
   redirect("/dashboard");
 }

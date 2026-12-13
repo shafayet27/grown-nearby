@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/auth/server";
 import { getOrigin } from "@/lib/origin";
+import { business } from "@/lib/business";
 
 export type AuthState = { error?: string; message?: string };
 
@@ -30,7 +31,10 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name: name, role }, emailRedirectTo: `${await getOrigin()}/auth/confirm` },
+    options: {
+      data: { full_name: name, role, terms_accepted_at: new Date().toISOString(), terms_version: business.version },
+      emailRedirectTo: `${await getOrigin()}/auth/confirm`,
+    },
   });
   if (error) return { error: error.message };
 

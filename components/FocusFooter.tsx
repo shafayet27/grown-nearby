@@ -6,9 +6,9 @@ export default function FocusFooter() {
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 text-sm text-green-900/70">
         <span>© 2026 Grown Nearby</span>
         <span className="flex flex-wrap gap-x-5 gap-y-1">
-          <Link href="/coming-soon" className="hover:underline">Terms</Link>
-          <Link href="/coming-soon" className="hover:underline">Privacy</Link>
-          <Link href="/coming-soon" className="hover:underline">Help</Link>
+          <Link href="/terms" className="hover:underline">Terms</Link>
+          <Link href="/privacy" className="hover:underline">Privacy</Link>
+          <Link href="/help" className="hover:underline">Help</Link>
         </span>
       </div>
     </footer>

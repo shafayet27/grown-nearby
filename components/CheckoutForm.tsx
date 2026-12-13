@@ -245,7 +245,7 @@ export default function CheckoutForm({ defaultName, testMode }: { defaultName: s
           <span>Total to pay</span>
           <span>{pounds(grandTotal)}</span>
         </p>
-        <p className="mt-1 text-sm text-green-900/70">You’ll pay securely with Stripe on the next page.</p>
+        <p className="mt-1 text-sm text-green-900/70">You’ll pay securely with Stripe on the next page. Placing your order means you have to pay for it.</p>
 
         {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800">{error}</p>}
 
@@ -253,8 +253,15 @@ export default function CheckoutForm({ defaultName, testMode }: { defaultName: s
           disabled={saving || blocked}
           className="mt-4 w-full rounded-full bg-green-700 px-6 py-3.5 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
         >
-          {saving ? "Taking you to payment…" : "Continue to payment"}
+          {saving ? "Placing your order…" : "Place order and pay"}
         </button>
+
+        <p className="mt-3 text-xs text-green-900/70">
+          By placing your order you agree to our <Link href="/terms" className="underline">Terms of use</Link> and{" "}
+          <Link href="/refunds" className="underline">Refunds and cancellations</Link>. Sellers are independent food businesses and are
+          responsible for their food. Check the allergens on each item, and see <Link href="/food-safety" className="underline">Food safety and allergens</Link>.
+          Fresh and made-to-order food can’t be returned if you change your mind.
+        </p>
       </div>
     </form>
   );

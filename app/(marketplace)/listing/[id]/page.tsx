@@ -159,6 +159,10 @@ async function ListingContent({ params }: { params: Params }) {
           </div>
 
           <AddToBasket listingId={l.id} />
+          <p className="text-xs text-green-900/70">
+            Sold by an independent food business, who is responsible for this food and its delivery.{" "}
+            <Link href="/terms" className="underline">How Grown Nearby works</Link>
+          </p>
         </section>
 
         {/* 3. Details */}

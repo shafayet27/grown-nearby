@@ -30,24 +30,24 @@ export default function Footer() {
             <h2 className="mb-3 font-bold">Sell</h2>
             <ul className={col}>
               <li><Link href="/sell" className={link}>Sell on Grown Nearby</Link></li>
-              <li><Link href="/coming-soon" className={link}>Seller guide</Link></li>
-              <li><Link href="/coming-soon" className={link}>Delivery and collection</Link></li>
+              <li><Link href="/help#sellers" className={link}>Seller guide</Link></li>
+              <li><Link href="/help#delivery" className={link}>Delivery and collection</Link></li>
             </ul>
           </div>
           <div>
             <h2 className="mb-3 font-bold">About</h2>
             <ul className={col}>
-              <li><Link href="/coming-soon" className={link}>Our story</Link></li>
-              <li><Link href="/coming-soon" className={link}>Food safety</Link></li>
-              <li><Link href="/coming-soon" className={link}>Where we deliver</Link></li>
+              <li><Link href="/about" className={link}>Our story</Link></li>
+              <li><Link href="/food-safety" className={link}>Food safety</Link></li>
+              <li><Link href="/help#delivery" className={link}>Where we deliver</Link></li>
             </ul>
           </div>
           <div>
             <h2 className="mb-3 font-bold">Help</h2>
             <ul className={col}>
-              <li><Link href="/coming-soon" className={link}>Help centre</Link></li>
-              <li><Link href="/coming-soon" className={link}>Contact us</Link></li>
-              <li><Link href="/coming-soon" className={link}>Orders and returns</Link></li>
+              <li><Link href="/help" className={link}>Help centre</Link></li>
+              <li><Link href="/contact" className={link}>Contact us</Link></li>
+              <li><Link href="/refunds" className={link}>Orders and returns</Link></li>
             </ul>
           </div>
         </div>
@@ -57,9 +57,9 @@ export default function Footer() {
             <span className="rounded-full bg-green-50/10 px-3 py-1">Birmingham, United Kingdom</span>
             <span>© 2026 Grown Nearby (early testing, sample sellers only)</span>
             <span className="flex gap-4">
-              <Link href="/coming-soon" className={link}>Terms</Link>
-              <Link href="/coming-soon" className={link}>Privacy</Link>
-              <Link href="/coming-soon" className={link}>Cookies</Link>
+              <Link href="/terms" className={link}>Terms</Link>
+              <Link href="/privacy" className={link}>Privacy</Link>
+              <Link href="/cookies" className={link}>Cookies</Link>
             </span>
           </div>
         </div>

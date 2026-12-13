@@ -95,6 +95,14 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           <p role="status" className="rounded-xl bg-green-50 p-3 text-sm text-green-900">{state.message}</p>
         )}
 
+        {!isLogin && (
+          <p className="text-sm text-green-900/80">
+            By creating an account you agree to our <Link href="/terms" className="font-semibold text-green-700 underline">Terms of use</Link>
+            {mode === "seller" && <>, our <Link href="/seller-terms" className="font-semibold text-green-700 underline">Seller terms</Link></>}
+            {" "}and <Link href="/privacy" className="font-semibold text-green-700 underline">Privacy policy</Link>.
+          </p>
+        )}
+
         <button
           disabled={pending}
           className="w-full rounded-full bg-green-700 px-5 py-3.5 font-semibold text-white hover:bg-green-800 disabled:opacity-60"
