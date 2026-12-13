@@ -52,7 +52,7 @@ async function NewListingContent() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-8 sm:py-12">
-      <Link href="/dashboard" className="text-green-700 underline">← Back to my shop</Link>
+      <Link href="/dashboard/listings" className="text-green-700 underline">← Back to listings</Link>
       <h1 className="mt-4 text-3xl font-extrabold text-green-900">Add a listing</h1>
       <p className="mt-2 mb-8 text-green-900/80">
         Add your photos and details, then save. Our team checks every listing before it appears in the shop.

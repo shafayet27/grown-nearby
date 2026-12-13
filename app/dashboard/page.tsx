@@ -2,63 +2,65 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { createClient } from "@/lib/auth/server";
 import { signOut } from "@/app/auth/actions";
-import { categoryEmoji, describeOption, pounds, type DeliveryOption } from "@/lib/shop";
-import { statusChip } from "@/lib/listing";
-import AddressForm from "@/components/AddressForm";
-import DeliveryForm from "@/components/DeliveryForm";
-import { openStripeDashboard, startPayoutSetup } from "@/app/dashboard/payouts/actions";
-import { refreshPayoutStatus } from "@/lib/payments";
-import { stripeConfigured, stripeTestMode } from "@/lib/stripe";
+import { getSeller, loadPayouts } from "@/lib/seller";
+import { summarise } from "@/lib/earnings";
+import { formatDate, statusInfo } from "@/lib/orders";
+import { pounds } from "@/lib/shop";
 
-export const metadata: Metadata = { title: "My account – Grown Nearby" };
+export const metadata: Metadata = { title: "Shop manager – Grown Nearby" };
 
-type SearchParams = Promise<{ payouts?: string; detail?: string }>;
-
-export default function DashboardPage({ searchParams }: { searchParams: SearchParams }) {
+export default function DashboardPage() {
   return (
     <Suspense
       fallback={
-        <main className="mx-auto max-w-3xl px-4 py-10">
-          <p className="text-green-900/70">Loading your account…</p>
+        <main className="mx-auto max-w-5xl px-4 py-10">
+          <p className="text-green-900/70">Loading…</p>
         </main>
       }
     >
-      <DashboardContent searchParams={searchParams} />
+      <OverviewContent />
     </Suspense>
   );
 }
 
-type Shop = {
+type OrderRow = {
   id: string;
-  name: string;
-  description: string | null;
-  area: string;
-  delivery_options: DeliveryOption[];
+  number: number;
+  status: string;
+  payment_status: string;
+  delivery_method: string;
+  total_pence: number;
+  seller_amount_pence: number;
+  commission_pence: number;
+  payout_status: string;
+  created_at: string;
+  buyer_name: string;
 };
 
 type ListingRow = {
   id: string;
   title: string;
-  price_pence: number;
-  unit: string;
-  category: string;
   status: string;
   active: boolean;
   review_note: string | null;
-  listing_images: { url: string; position: number }[];
+  listing_images: { url: string }[];
 };
 
-async function DashboardContent({ searchParams }: { searchParams: SearchParams }) {
+function Stat({ label, value, hint, href, tone }: { label: string; value: string; hint?: string; href?: string; tone?: "alert" }) {
+  const inner = (
+    <div className={`h-full rounded-2xl border p-4 ${tone === "alert" ? "border-pink-300 bg-pink-50" : "border-green-100 bg-white"} ${href ? "hover:shadow-md" : ""}`}>
+      <p className="text-sm text-green-900/70">{label}</p>
+      <p className="mt-1 text-2xl font-extrabold text-green-900 sm:text-3xl">{value}</p>
+      {hint && <p className="mt-1 text-xs text-green-900/60">{hint}</p>}
+    </div>
+  );
+  return href ? <Link href={href}>{inner}</Link> : inner;
+}
+
+async function OverviewContent() {
   await connection();
-  const { payouts: payoutsMessage, detail } = await searchParams;
-  const supabase = await createClient();
-  const { data } = await supabase.auth.getClaims();
-  const claims = data?.claims;
-  const userId = claims?.sub;
-  const email = claims?.email as string | undefined;
-  const name = (claims as { user_metadata?: { full_name?: string } } | undefined)?.user_metadata?.full_name;
+  const { supabase, userId, email, fullName, shop } = await getSeller();
 
   if (!userId) {
     return (
@@ -70,68 +72,89 @@ async function DashboardContent({ searchParams }: { searchParams: SearchParams }
     );
   }
 
-  const { data: shopData } = await supabase
-    .from("shops")
-    .select("id,name,description,area,delivery_options(id,method,fee_pence,courier,notes)")
-    .eq("owner_id", userId)
-    .maybeSingle();
-  const shop = shopData as unknown as Shop | null;
-
-  const { data: priv } = shop
-    ? await supabase.from("shop_private").select("address,postcode").eq("shop_id", shop.id).maybeSingle()
-    : { data: null };
-
-  const { data: listingData } = shop
-    ? await supabase
-        .from("listings")
-        .select("id,title,price_pence,unit,category,status,active,review_note,listing_images(url,position)")
-        .eq("shop_id", shop.id)
-        .order("created_at", { ascending: false })
-    : { data: null };
-  const myListings = (listingData ?? []) as unknown as ListingRow[];
-  const { count: newOrders } = shop
-    ? await supabase
-        .from("orders")
-        .select("id", { count: "exact", head: true })
-        .eq("shop_id", shop.id)
-        .eq("status", "placed")
-    : { count: 0 };
-  // Seller payout status (kept in step with Stripe whenever it isn't complete yet)
-  let payouts: { stripe_account_id: string | null; details_submitted: boolean; payouts_enabled: boolean } | null = null;
-  if (shop) {
-    const { data: row } = await supabase
-      .from("shop_payouts")
-      .select("stripe_account_id,details_submitted,payouts_enabled")
-      .eq("shop_id", shop.id)
-      .maybeSingle();
-    payouts = row;
-    if (row?.stripe_account_id && !row.payouts_enabled && stripeConfigured()) {
-      try {
-        payouts = (await refreshPayoutStatus(shop.id)) ?? row;
-      } catch {
-        // Stripe didn't answer: show what we had
-      }
-    }
+  // Buyers (no shop yet) get a simple account page
+  if (!shop) {
+    return (
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 className="text-3xl font-extrabold text-green-900">My account</h1>
+            <p className="text-sm text-green-900/70">
+              {fullName ? `Hello, ${fullName}. ` : ""}{email ? `Signed in as ${email}` : ""}
+            </p>
+          </div>
+          <form action={signOut}>
+            <button className="rounded-full border-2 border-green-700 px-5 py-2 font-semibold text-green-700 hover:bg-green-50">Sign out</button>
+          </form>
+        </div>
+        <Link href="/orders" className="mt-6 inline-block rounded-full bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-800">
+          My orders
+        </Link>
+        <section className="mt-8 rounded-2xl bg-green-50 p-6">
+          <h2 className="text-xl font-bold">Want to sell your food?</h2>
+          <p className="mt-1">Open a shop in a few minutes and start selling to people in Birmingham.</p>
+          <Link href="/sell/setup" className="mt-4 inline-block rounded-full border-2 border-green-700 px-6 py-3 font-semibold text-green-700 hover:bg-green-100">
+            Open my shop
+          </Link>
+        </section>
+      </main>
+    );
   }
-  const { data: settings } = await supabase.from("platform_settings").select("commission_percent").maybeSingle();
-  const commission = settings ? Number(settings.commission_percent) : 10;
+
+  const payouts = await loadPayouts(supabase, shop.id);
+
+  const { data: orderData } = await supabase
+    .from("orders")
+    .select("id,number,status,payment_status,delivery_method,total_pence,seller_amount_pence,commission_pence,payout_status,created_at,buyer_name")
+    .eq("shop_id", shop.id)
+    .order("created_at", { ascending: false })
+    .limit(200);
+  const orders = (orderData ?? []) as OrderRow[];
+  const money = summarise(orders);
+
+  const { data: listingData } = await supabase
+    .from("listings")
+    .select("id,title,status,active,review_note,listing_images(url)")
+    .eq("shop_id", shop.id);
+  const listings = (listingData ?? []) as unknown as ListingRow[];
+  const live = listings.filter((l) => l.status === "approved" && l.active).length;
+  const waiting = listings.filter((l) => l.status === "pending").length;
+  const rejected = listings.filter((l) => l.status === "rejected");
+
   const { data: isAdmin } = await supabase.rpc("is_admin");
 
+  const steps = [
+    { done: true, text: "Open your shop" },
+    { done: Boolean(payouts?.payouts_enabled), text: "Set up payouts so you can be paid", href: "/dashboard/payments" },
+    { done: listings.length > 0, text: "Add your first listing", href: "/dashboard/listings/new" },
+    { done: listings.some((l) => l.listing_images.length > 0), text: "Add photos to a listing", href: "/dashboard/listings" },
+    { done: listings.some((l) => l.status === "approved"), text: "Get a listing approved", href: "/dashboard/listings" },
+  ];
+  const doneCount = steps.filter((s) => s.done).length;
+  const attention: { text: string; href: string }[] = [];
+  if (!payouts?.payouts_enabled) attention.push({ text: "Buyers can’t check out with your shop until you set up payouts.", href: "/dashboard/payments" });
+  if (money.failedPayouts > 0) attention.push({ text: `${money.failedPayouts} payout${money.failedPayouts === 1 ? "" : "s"} didn’t go through. Retry from Payments.`, href: "/dashboard/payments" });
+  rejected.forEach((l) => attention.push({ text: `“${l.title}” wasn’t approved${l.review_note ? `: ${l.review_note}` : "."}`, href: `/dashboard/listings/${l.id}` }));
+
+  const recent = orders.filter((o) => o.payment_status === "paid").slice(0, 5);
+
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
+    <main className="px-4 py-6 sm:py-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold text-green-900">{shop ? "My shop" : "My account"}</h1>
-          <p className="text-sm text-green-900/70">
-            {name ? `Hello, ${name}. ` : ""}
-            {email ? `Signed in as ${email}` : ""}
-          </p>
+          <h1 className="text-2xl font-extrabold text-green-900 sm:text-3xl">
+            {fullName ? `Welcome back, ${fullName.split(" ")[0]}` : "Welcome back"}
+          </h1>
+          <p className="text-green-900/70">{shop.name} · Birmingham {shop.area}</p>
         </div>
-        <form action={signOut}>
-          <button className="rounded-full border-2 border-green-700 px-5 py-2 font-semibold text-green-700 hover:bg-green-50">
-            Sign out
-          </button>
-        </form>
+        <div className="flex flex-wrap gap-2">
+          <Link href={`/shop/${shop.id}`} className="rounded-full border-2 border-green-700 px-5 py-2 font-semibold text-green-700 hover:bg-green-50">
+            View shop
+          </Link>
+          <Link href="/dashboard/listings/new" className="rounded-full bg-green-700 px-5 py-2.5 font-semibold text-white hover:bg-green-800">
+            Add a listing
+          </Link>
+        </div>
       </div>
 
       {isAdmin && (
@@ -140,173 +163,91 @@ async function DashboardContent({ searchParams }: { searchParams: SearchParams }
         </p>
       )}
 
-      <div className="mt-4 flex flex-wrap gap-3">
-        {shop && (
-          <Link
-            href="/dashboard/orders"
-            className="rounded-full bg-green-700 px-5 py-2.5 font-semibold text-white hover:bg-green-800"
-          >
-            Shop orders{newOrders ? ` (${newOrders} new)` : ""}
-          </Link>
-        )}
-        <Link
-          href="/orders"
-          className="rounded-full border-2 border-green-700 px-5 py-2 font-semibold text-green-700 hover:bg-green-50"
-        >
-          My orders
-        </Link>
-      </div>
-
-      {!shop ? (
-        <section className="mt-8 rounded-2xl bg-green-50 p-6">
-          <h2 className="text-xl font-bold">Want to sell your food?</h2>
-          <p className="mt-1">Open a shop in a few minutes and start selling to people in Birmingham.</p>
-          <Link
-            href="/sell/setup"
-            className="mt-4 inline-block rounded-full bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-800"
-          >
-            Open my shop
-          </Link>
+      {attention.length > 0 && (
+        <section aria-label="Needs your attention" className="mt-6 rounded-2xl border-2 border-amber-300 bg-amber-50 p-4">
+          <h2 className="font-bold">Needs your attention</h2>
+          <ul className="mt-2 space-y-1.5">
+            {attention.map((a) => (
+              <li key={a.text}>
+                <Link href={a.href} className="underline">{a.text}</Link>
+              </li>
+            ))}
+          </ul>
         </section>
-      ) : (
-        <div className="mt-8 space-y-6">
-          {payoutsMessage === "error" && (
-            <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-800">
-              We couldn’t reach the payment service. Please try again in a moment.
-              {stripeTestMode() && detail && (
-                <span className="mt-2 block break-words text-sm">Test mode details: {detail}</span>
-              )}
-            </p>
-          )}
-          {payoutsMessage === "unavailable" && (
-            <p role="alert" className="rounded-xl bg-amber-50 p-4 text-amber-900">
-              Payments aren’t switched on yet on this site.
-            </p>
-          )}
+      )}
 
-          <section className={`rounded-2xl p-5 ${payouts?.payouts_enabled ? "border border-green-100" : "border-2 border-amber-300 bg-amber-50"}`}>
-            <h2 className="text-lg font-bold">Get paid</h2>
-            {payouts?.payouts_enabled ? (
-              <>
-                <p className="mt-1">Payouts are set up. You’re paid when you mark an order as completed.</p>
-                <form action={openStripeDashboard} className="mt-3">
-                  <button className="rounded-full border-2 border-green-700 px-5 py-2 font-semibold text-green-700 hover:bg-green-100">
-                    Open my Stripe dashboard
-                  </button>
-                </form>
-              </>
-            ) : (
-              <>
-                <p className="mt-1">
-                  {payouts?.stripe_account_id
-                    ? "Your payout set-up isn’t finished yet. Buyers can’t check out with your shop until it is."
-                    : "Set up payouts so buyers can pay you. Buyers can’t check out with your shop until you do."}
-                </p>
-                <p className="mt-1 text-sm text-green-900/80">
-                  Stripe, our payment partner, checks your identity and collects your bank details. We never see them.
-                </p>
-                <form action={startPayoutSetup} className="mt-3">
-                  <button className="w-full rounded-full bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-800 sm:w-auto">
-                    {payouts?.stripe_account_id ? "Continue payout set-up" : "Set up payouts"}
-                  </button>
-                </form>
-              </>
-            )}
-            <p className="mt-3 text-sm text-green-900/70">
-              Grown Nearby keeps {commission}% of the item price on each order. Delivery fees are all yours.
-            </p>
-          </section>
+      <section aria-label="Orders" className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="New orders" value={String(money.newOrders)} hint="Waiting for you to confirm" href="/dashboard/orders" tone={money.newOrders > 0 ? "alert" : undefined} />
+        <Stat label="To fulfil" value={String(money.toFulfil)} hint="Confirmed or ready" href="/dashboard/orders" />
+        <Stat label="Live listings" value={String(live)} hint={waiting > 0 ? `${waiting} waiting for approval` : "Visible to buyers"} href="/dashboard/listings" />
+        <Stat label="Completed orders" value={String(money.completedCount)} href="/dashboard/orders" />
+      </section>
 
-          <section className="rounded-2xl border border-green-100 p-5">
-            <h2 className="text-2xl font-bold text-green-800">{shop.name}</h2>
-            <p className="text-sm text-green-900/70">Birmingham {shop.area}</p>
-            {shop.description && <p className="mt-2">{shop.description}</p>}
-          </section>
+      <section aria-label="Money" className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Paid out to you" value={pounds(money.paidOut)} hint="Sent to your Stripe account" href="/dashboard/payments" />
+        <Stat label="On its way" value={pounds(money.inProgress + money.payoutDue)} hint="Paid by buyers, not yet paid out" href="/dashboard/payments" />
+        <Stat label="Commission so far" value={pounds(money.commission)} hint="Kept by Grown Nearby" href="/dashboard/payments" />
+        <Stat label="Orders in total" value={String(orders.filter((o) => o.payment_status === "paid").length)} />
+      </section>
 
-          <section className="rounded-2xl border border-green-100 p-5">
-            <h2 className="text-lg font-bold">How buyers get your food</h2>
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_20rem]">
+        <section className="rounded-2xl border border-green-100 p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-bold">Recent orders</h2>
+            <Link href="/dashboard/orders" className="text-sm font-semibold text-green-700 underline">See all</Link>
+          </div>
+          {recent.length === 0 ? (
+            <p className="mt-3 text-green-900/80">No orders yet. They’ll appear here as soon as someone buys from you.</p>
+          ) : (
             <ul className="mt-3 divide-y divide-green-100">
-              {(shop.delivery_options ?? []).map((o) => {
-                const d = describeOption(o);
+              {recent.map((o) => {
+                const chip = statusInfo(o.status, o.delivery_method);
                 return (
-                  <li key={o.id} className="flex items-start justify-between gap-4 py-3">
-                    <div>
-                      <p className="font-semibold">{d.title}</p>
-                      {o.notes && <p className="text-sm text-green-900/70">{o.notes}</p>}
-                    </div>
-                    <p className="font-semibold text-green-700">{d.fee}</p>
+                  <li key={o.id}>
+                    <Link href="/dashboard/orders" className="flex items-center justify-between gap-3 py-3 hover:bg-green-50">
+                      <span className="min-w-0">
+                        <span className="block font-semibold">Order #{o.number} · {o.buyer_name}</span>
+                        <span className="block text-sm text-green-900/70">{formatDate(o.created_at)}</span>
+                      </span>
+                      <span className="flex shrink-0 flex-col items-end gap-1">
+                        <span className="font-semibold">{pounds(o.total_pence)}</span>
+                        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${chip.cls}`}>{chip.text}</span>
+                      </span>
+                    </Link>
                   </li>
                 );
               })}
             </ul>
-            <details className="mt-4">
-              <summary className="cursor-pointer font-semibold text-green-700 underline">Edit delivery options and charges</summary>
-              <DeliveryForm options={shop.delivery_options ?? []} />
-            </details>
-          </section>
-
-          {priv && (
-            <section className="rounded-2xl bg-green-50 p-5">
-              <h2 className="text-lg font-bold">Your private address</h2>
-              <p className="mt-1 break-words">{priv.address}, {priv.postcode}</p>
-              <p className="mt-1 text-sm text-green-900/70">Only you can see this. Buyers see just “{shop.area}”.</p>
-              <details className="mt-4">
-                <summary className="cursor-pointer font-semibold text-green-700 underline">Edit address</summary>
-                <AddressForm
-                  defaultAddress={priv.address.replace(/,\s*Birmingham$/i, "")}
-                  defaultPostcode={priv.postcode}
-                />
-              </details>
-            </section>
           )}
+        </section>
 
+        {doneCount < steps.length && (
           <section className="rounded-2xl border border-green-100 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-bold">My listings</h2>
-              <Link
-                href="/dashboard/listings/new"
-                className="rounded-full bg-green-700 px-5 py-2.5 font-semibold text-white hover:bg-green-800"
-              >
-                Add a listing
-              </Link>
+            <h2 className="text-lg font-bold">Get set up</h2>
+            <p className="mt-1 text-sm text-green-900/70">{doneCount} of {steps.length} done</p>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-green-100" aria-hidden="true">
+              <div className="h-full rounded-full bg-green-700" style={{ width: `${(doneCount / steps.length) * 100}%` }} />
             </div>
-            {myListings.length === 0 ? (
-              <p className="mt-3 text-green-900/80">
-                You haven’t added any listings yet. Add your first one, then our team will check it before it appears in the shop.
-              </p>
-            ) : (
-              <ul className="mt-4 divide-y divide-green-100">
-                {myListings.map((l) => {
-                  const chip = statusChip(l);
-                  const photo = [...(l.listing_images ?? [])].sort((a, b) => a.position - b.position)[0];
-                  return (
-                    <li key={l.id}>
-                      <Link href={`/dashboard/listings/${l.id}`} className="flex items-center gap-3 py-3 hover:bg-green-50 sm:gap-4">
-                        <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-green-50 text-3xl">
-                          {photo ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={photo.url} alt="" loading="lazy" className="h-full w-full object-cover" />
-                          ) : (
-                            categoryEmoji[l.category] ?? "🧺"
-                          )}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block truncate font-semibold">{l.title}</span>
-                          <span className="block text-sm text-green-900/70">{pounds(l.price_pence)} {l.unit}</span>
-                          {l.status === "rejected" && l.review_note && (
-                            <span className="block truncate text-sm text-red-700">{l.review_note}</span>
-                          )}
-                        </span>
-                        <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${chip.cls}`}>{chip.text}</span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
+            <ul className="mt-4 space-y-3">
+              {steps.map((s) => (
+                <li key={s.text} className="flex items-start gap-3">
+                  <span
+                    aria-hidden="true"
+                    className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-xs font-bold ${s.done ? "bg-green-700 text-white" : "border-2 border-green-300"}`}
+                  >
+                    {s.done ? "✓" : ""}
+                  </span>
+                  {s.done || !s.href ? (
+                    <span className={s.done ? "text-green-900/60 line-through" : ""}>{s.text}</span>
+                  ) : (
+                    <Link href={s.href} className="font-semibold text-green-700 underline">{s.text}</Link>
+                  )}
+                </li>
+              ))}
+            </ul>
           </section>
-        </div>
-      )}
+        )}
+      </div>
     </main>
   );
 }

@@ -62,8 +62,7 @@ async function ShopOrdersContent() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
-      <Link href="/dashboard" className="text-green-700 underline">← Back to my shop</Link>
-      <h1 className="mt-4 text-3xl font-extrabold text-green-900">Shop orders</h1>
+      <h1 className="text-2xl font-extrabold text-green-900 sm:text-3xl">Orders</h1>
 
       {orders.length === 0 && (
         <p className="mt-6 rounded-2xl bg-green-50 p-6">No orders yet. They’ll appear here when someone buys from {shop.name}.</p>

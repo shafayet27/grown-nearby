@@ -17,7 +17,7 @@ function secure(origin: string) {
 function failure(e: unknown): string {
   console.error("Payout set-up problem:", e);
   const message = e instanceof Error ? e.message : "Unknown problem";
-  return stripeTestMode() ? `/dashboard?payouts=error&detail=${encodeURIComponent(message.slice(0, 300))}` : "/dashboard?payouts=error";
+  return stripeTestMode() ? `/dashboard/payments?payouts=error&detail=${encodeURIComponent(message.slice(0, 300))}` : "/dashboard/payments?payouts=error";
 }
 
 async function myShop() {
@@ -32,11 +32,11 @@ async function myShop() {
 
 // Sends the seller to Stripe, which collects their identity and bank details. We never see them.
 export async function startPayoutSetup(): Promise<void> {
-  if (!stripeConfigured()) redirect("/dashboard?payouts=unavailable");
+  if (!stripeConfigured()) redirect("/dashboard/payments?payouts=unavailable");
   const { shop, email } = await myShop();
 
   let url: string | undefined;
-  let problem = "/dashboard?payouts=error";
+  let problem = "/dashboard/payments?payouts=error";
   try {
     const admin = createAdminClient();
     const { data: row, error: readError } = await admin
@@ -55,7 +55,7 @@ export async function startPayoutSetup(): Promise<void> {
     }
 
     const origin = secure(await getOrigin());
-    const link = await stripe.createAccountLink(accountId, `${origin}/dashboard?payouts=retry`, `${origin}/dashboard?payouts=return`);
+    const link = await stripe.createAccountLink(accountId, `${origin}/dashboard/payments?payouts=retry`, `${origin}/dashboard/payments?payouts=return`);
     url = link.url;
   } catch (e) {
     problem = failure(e);
@@ -68,16 +68,16 @@ export async function startPayoutSetup(): Promise<void> {
 
 // Opens the seller's own Stripe dashboard (payouts, bank details)
 export async function openStripeDashboard(): Promise<void> {
-  if (!stripeConfigured()) redirect("/dashboard?payouts=unavailable");
+  if (!stripeConfigured()) redirect("/dashboard/payments?payouts=unavailable");
   const { shop } = await myShop();
 
   let url: string | undefined;
-  let problem = "/dashboard?payouts=error";
+  let problem = "/dashboard/payments?payouts=error";
   try {
     const admin = createAdminClient();
     const { data: row } = await admin.from("shop_payouts").select("stripe_account_id").eq("shop_id", shop.id).maybeSingle();
     const origin = secure(await getOrigin());
-    if (row?.stripe_account_id) url = (await stripe.createDashboardLink(row.stripe_account_id, `${origin}/dashboard`)).url;
+    if (row?.stripe_account_id) url = (await stripe.createDashboardLink(row.stripe_account_id, `${origin}/dashboard/payments`)).url;
   } catch (e) {
     problem = failure(e);
     url = undefined;

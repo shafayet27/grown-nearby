@@ -73,7 +73,7 @@ async function EditContent({ params, searchParams }: { params: Params; searchPar
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-8 sm:py-12">
-      <Link href="/dashboard" className="text-green-700 underline">← Back to my shop</Link>
+      <Link href="/dashboard/listings" className="text-green-700 underline">← Back to listings</Link>
 
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <h1 className="text-3xl font-extrabold text-green-900">{l.title}</h1>
