@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
-import { CARD_SELECT, categories, categoryGroups, mainCategories, meatTypes } from "@/lib/shop";
+import { CARD_SELECT, categories, mainCategories, meatTypes } from "@/lib/shop";
 import ListingCard, { type CardListing } from "@/components/ListingCard";
 
 type SearchParams = Promise<{ q?: string; cat?: string; sub?: string; main?: string; organic?: string }>;
@@ -210,30 +210,6 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
             </li>
           ))}
         </ul>
-      </section>
-
-      {/* Browse by category */}
-      <section className="mx-auto max-w-7xl px-4 py-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="text-2xl font-extrabold text-green-900 sm:text-3xl">Browse by category</h2>
-          <Link href="/categories" className="text-sm font-semibold text-green-700 underline">See all categories</Link>
-        </div>
-        <div className="mt-4 space-y-5">
-          {categoryGroups.map((g) => (
-            <div key={g.title}>
-              <h3 className="text-sm font-bold text-green-900/70">{g.title}</h3>
-              <ul className="mt-2 flex flex-wrap gap-2">
-                {g.items.map((c) => (
-                  <li key={c}>
-                    <Link href={`/?cat=${encodeURIComponent(c)}`} className="inline-block rounded-full border border-green-200 bg-white px-4 py-2 text-sm font-medium hover:border-green-600 hover:bg-green-50">
-                      {c}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
       </section>
 
       {/* Fresh this week */}

@@ -3,11 +3,13 @@ import { Suspense } from "react";
 import { mainCategories } from "@/lib/shop";
 import { SearchIcon } from "./icons";
 import { AccountLinks, AccountNav } from "./AccountNav";
+import CategoryMenu from "./CategoryMenu";
 
 export default function Header() {
   return (
     <header className="sticky top-0 z-20 bg-white shadow-[0_1px_0_0_#dcfce7]">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+        <CategoryMenu />
         <Link href="/" className="text-2xl font-extrabold tracking-tight text-green-700">
           Grown Nearby
         </Link>
@@ -36,7 +38,7 @@ export default function Header() {
         </Suspense>
       </div>
 
-      <nav aria-label="Categories" className="border-t border-green-100">
+      <nav aria-label="Categories" className="hidden border-t border-green-100 md:block">
         <ul className="no-scrollbar mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 md:justify-center">
           {mainCategories.map((m) => (
             <li key={m.slug} className="shrink-0">

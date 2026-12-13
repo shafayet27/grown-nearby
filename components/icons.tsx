@@ -95,3 +95,15 @@ export const ShieldIcon = () => (
     <path d="m9 12 2 2 4-4" />
   </svg>
 );
+
+export const MenuIcon = () => (
+  <svg {...base} width={26} height={26}>
+    <path d="M4 6h16M4 12h16M4 18h16" />
+  </svg>
+);
+
+export const ChevronIcon = () => (
+  <svg {...base} width={18} height={18}>
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
