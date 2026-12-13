@@ -37,6 +37,9 @@ export default function SellPage() {
           <p className="mx-auto mt-4 max-w-2xl text-lg text-green-900/80">
             Open a shop in a few minutes and start selling to people in Birmingham.
           </p>
+          <p className="mx-auto mt-3 max-w-2xl text-green-900/80">
+            We support independent farmers, producers and enthusiasts, and we ensure our partners are our main priority.
+          </p>
           <div className="mt-8 flex flex-col items-center gap-3">
             <Link
               href="/sell/signup"

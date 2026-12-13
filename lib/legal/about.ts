@@ -15,6 +15,19 @@ export function aboutDoc(b: Business): LegalDoc {
         ],
       },
       {
+        id: "stand-for",
+        title: "What we stand for",
+        body: [
+          {
+            list: [
+              "We support independent farmers, producers and enthusiasts.",
+              "We are big on organic.",
+              "We ensure our partners are our main priority.",
+            ],
+          },
+        ],
+      },
+      {
         id: "how",
         title: "How we keep it trustworthy",
         body: [

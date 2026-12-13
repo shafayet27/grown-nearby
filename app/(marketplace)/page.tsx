@@ -21,7 +21,7 @@ export default function Home({ searchParams }: { searchParams: SearchParams }) {
 }
 
 const mainCategoryText: Record<string, string> = {
-  organic: "Certified organic food, checked by our team.",
+  organic: "We are big on organic. Every organic listing is checked by our team.",
   local_farmers: "From farms and smallholdings around Birmingham.",
   home_grown: "Grown in gardens and on allotments.",
   home_cook: "Cooked and baked at home, by people who love it.",
@@ -45,6 +45,12 @@ const buyerSteps = [
   { title: "Browse local food", text: "Eggs, veg, honey, bakes and home-cooked meals from people nearby." },
   { title: "Order and pay securely", text: "Check the allergens, choose collection or delivery, and pay online." },
   { title: "Collect or get it delivered", text: "Pick it up from the seller, or have them bring it to your door." },
+];
+
+const statements = [
+  "We support independent farmers, producers and enthusiasts.",
+  "We are big on organic.",
+  "We ensure our partners are our main priority.",
 ];
 
 const trust = ["Local sellers in Birmingham", "Allergens on every listing", "Every listing checked", "Secure online payment"];
@@ -192,8 +198,7 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
 
       {/* Shop by type */}
       <section id="browse" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-6 sm:py-10">
-        <h2 className="text-2xl font-display font-semibold text-green-900 sm:text-3xl">Shop by who made it</h2>
-        <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <ul aria-label="Main categories" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {mainCategories.map((m) => (
             <li key={m.slug}>
               <Link
@@ -206,6 +211,17 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* What we stand for */}
+      <section aria-label="What we stand for" className="mx-auto max-w-7xl px-4 py-8 sm:py-12">
+        <div className="grid divide-y divide-green-200 border-y border-green-200 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {statements.map((t) => (
+            <p key={t} className="font-display px-2 py-8 text-center text-2xl font-semibold leading-snug text-green-900 sm:px-8 sm:py-12">
+              {t}
+            </p>
+          ))}
+        </div>
       </section>
 
       {/* Fresh this week */}
@@ -240,7 +256,7 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
           <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
             <div>
               <p className="text-sm font-semibold text-green-700">For growers, bakers and home cooks</p>
-              <h2 className="mt-2 text-3xl font-display font-semibold text-green-900 sm:text-5xl">Turn what you make into an income.</h2>
+              <h2 className="mt-2 text-3xl font-display font-semibold text-green-900 sm:text-5xl">Turn your hobby into income.</h2>
               <p className="mt-4 max-w-xl text-lg text-green-900/80">
                 Open a shop on Grown Nearby and sell to people in your neighbourhood. You stay in control of your prices, your time and how your food gets to your customers.
               </p>
