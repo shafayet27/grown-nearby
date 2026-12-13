@@ -20,6 +20,9 @@
   --color-green-800: #174f31;
   --color-green-900: #222222;
   --color-green-950: #111111;
+
+  /* Large headings: an elegant serif from the visitor's own device */
+  --font-display: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
 }
 
 :root {

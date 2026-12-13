@@ -31,7 +31,7 @@ export default function SellPage() {
     <main>
       <section className="bg-green-50">
         <div className="mx-auto max-w-5xl px-4 py-12 text-center sm:py-20">
-          <h1 className="mx-auto max-w-3xl text-4xl font-extrabold text-green-900 sm:text-6xl">
+          <h1 className="mx-auto max-w-3xl text-4xl font-display font-semibold text-green-900 sm:text-6xl">
             Sell your home-grown food on Grown Nearby
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-green-900/80">

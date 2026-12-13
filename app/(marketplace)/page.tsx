@@ -152,33 +152,31 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
   /* ------------------------------ Home page ------------------------------ */
   return (
     <main>
-      {/* Hero. To add your own photo, save it as public/images/hero.jpg */}
-      <section className="mx-auto max-w-7xl px-4 pt-4 sm:pt-6">
-        <div
-          className="relative overflow-hidden rounded-3xl"
-          style={{
-            backgroundImage:
-              "linear-gradient(90deg, rgba(23,79,49,0.94) 0%, rgba(23,79,49,0.78) 50%, rgba(23,79,49,0.25) 100%), url(/images/hero.jpg), linear-gradient(135deg, #174f31 0%, #1f6b40 100%)",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        >
-          <div className="px-6 py-14 sm:px-12 sm:py-20 lg:px-16 lg:py-28">
-            <p className="text-sm font-semibold text-green-100 sm:text-base">Birmingham’s local food marketplace</p>
-            <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-tight text-white sm:text-6xl">
-              Real food from people who live nearby.
-            </h1>
-            <p className="mt-4 max-w-xl text-lg text-green-50 sm:text-xl">
-              Eggs, veg, honey, bakes and home-cooked meals, from growers and home cooks in your neighbourhood.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <a href="#browse" className="rounded-full bg-white px-8 py-3.5 text-center font-semibold text-green-900 hover:bg-green-50">
-                Browse local food
-              </a>
-              <Link href="/sell" className="rounded-full border-2 border-white px-8 py-3 text-center font-semibold text-white hover:bg-white/10">
-                Sell on Grown Nearby
-              </Link>
-            </div>
+      {/* Hero. To use your own photo, save it as public/images/hero.jpg (see the notes in the project) */}
+      <section
+        className="relative"
+        style={{
+          backgroundImage:
+            "linear-gradient(90deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0.2) 100%), url(/images/hero.jpg), radial-gradient(ellipse at 75% 15%, rgba(255,255,255,0.10), transparent 55%), linear-gradient(135deg, #151515 0%, #2b2b2b 100%)",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      >
+        <div className="mx-auto max-w-7xl px-4 py-20 sm:py-28 lg:py-36">
+          <p className="text-sm font-medium tracking-wide text-white/80 sm:text-base">Birmingham’s local food marketplace</p>
+          <h1 className="font-display mt-4 max-w-3xl text-4xl font-semibold leading-[1.1] text-white sm:text-6xl lg:text-7xl">
+            Real food from people who live nearby.
+          </h1>
+          <p className="mt-5 max-w-xl text-lg text-white/80 sm:text-xl">
+            Eggs, veg, honey, bakes and home-cooked meals, from growers and home cooks in your neighbourhood.
+          </p>
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <a href="#browse" className="rounded-full bg-white px-8 py-3.5 text-center font-semibold text-green-900 hover:bg-green-100">
+              Browse local food
+            </a>
+            <Link href="/sell" className="rounded-full border border-white/70 px-8 py-3.5 text-center font-semibold text-white hover:bg-white/10">
+              Sell on Grown Nearby
+            </Link>
           </div>
         </div>
       </section>
@@ -194,7 +192,7 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
 
       {/* Shop by type */}
       <section id="browse" className="mx-auto max-w-7xl scroll-mt-28 px-4 py-6 sm:py-10">
-        <h2 className="text-2xl font-extrabold text-green-900 sm:text-3xl">Shop by who made it</h2>
+        <h2 className="text-2xl font-display font-semibold text-green-900 sm:text-3xl">Shop by who made it</h2>
         <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {mainCategories.map((m) => (
             <li key={m.slug}>
@@ -212,7 +210,7 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
 
       {/* Fresh this week */}
       <section className="mx-auto max-w-7xl px-4 py-8 sm:py-12">
-        <h2 className="text-2xl font-extrabold text-green-900 sm:text-3xl">Fresh this week</h2>
+        <h2 className="text-2xl font-display font-semibold text-green-900 sm:text-3xl">Fresh this week</h2>
         {error && <p className="mt-4 rounded-xl bg-red-50 p-4 text-red-800">Couldn’t load listings: {error.message}</p>}
         {listings.length > 0 ? (
           <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5">
@@ -242,7 +240,7 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
           <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
             <div>
               <p className="text-sm font-semibold text-green-700">For growers, bakers and home cooks</p>
-              <h2 className="mt-2 text-3xl font-extrabold text-green-900 sm:text-5xl">Turn what you make into an income.</h2>
+              <h2 className="mt-2 text-3xl font-display font-semibold text-green-900 sm:text-5xl">Turn what you make into an income.</h2>
               <p className="mt-4 max-w-xl text-lg text-green-900/80">
                 Open a shop on Grown Nearby and sell to people in your neighbourhood. You stay in control of your prices, your time and how your food gets to your customers.
               </p>
@@ -283,7 +281,7 @@ async function HomeContent({ searchParams }: { searchParams: SearchParams }) {
 
       {/* For buyers */}
       <section className="mx-auto max-w-7xl px-4 py-12 sm:py-16">
-        <h2 className="text-center text-2xl font-extrabold text-green-900 sm:text-3xl">Shopping on Grown Nearby</h2>
+        <h2 className="text-center text-2xl font-display font-semibold text-green-900 sm:text-3xl">Shopping on Grown Nearby</h2>
         <ol className="mt-8 grid gap-6 sm:grid-cols-3">
           {buyerSteps.map((s, i) => (
             <li key={s.title} className="rounded-2xl border border-green-100 p-6">
