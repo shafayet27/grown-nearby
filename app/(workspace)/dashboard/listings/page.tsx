@@ -50,7 +50,7 @@ function matches(view: string, l: Row) {
   if (view === "live") return l.status === "approved" && l.active;
   if (view === "waiting") return l.status === "pending";
   if (view === "hidden") return l.status === "approved" && !l.active;
-  if (view === "rejected") return l.status === "rejected";
+  if (view === "rejected") return l.status === "rejected" || l.status === "removed";
   return true;
 }
 
@@ -132,7 +132,7 @@ async function ListingsContent({ searchParams }: { searchParams: SearchParams })
                     <span className="block truncate text-sm text-green-900/70">
                       {l.category}{l.subcategory ? ` · ${l.subcategory}` : ""} · {pounds(l.price_pence)} {l.unit}
                     </span>
-                    {l.status === "rejected" && l.review_note && <span className="block truncate text-sm text-red-700">{l.review_note}</span>}
+                    {(l.status === "rejected" || l.status === "removed") && l.review_note && <span className="block truncate text-sm text-red-700">{l.review_note}</span>}
                     {l.listing_images.length === 0 && <span className="block text-sm text-amber-800">No photos yet</span>}
                   </span>
                   <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${chip.cls}`}>{chip.text}</span>

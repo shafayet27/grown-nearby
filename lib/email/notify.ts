@@ -224,3 +224,31 @@ export async function notifyAdminNewSeller(ownerId: string) {
     await deliver(to, t.adminNewSeller(shop.name, shop.area, owner?.email ?? "unknown", site), site, ADMIN_WHY);
   });
 }
+
+// ---------- Moderation: tell the seller what happened ----------
+
+export async function notifySellerShopStatus(shopId: string, suspended: boolean, reason: string) {
+  await safely(async () => {
+    const admin = createAdminClient();
+    const { data } = await admin.from("shops").select("name,owner_id").eq("id", shopId).maybeSingle();
+    const shop = data as { name: string; owner_id: string | null } | null;
+    if (!shop) return;
+    const seller = await userInfo(admin, shop.owner_id);
+    if (!seller) return;
+    const site = await siteUrl();
+    await deliver(seller.email, suspended ? t.sellerShopSuspended(shop.name, reason, site) : t.sellerShopReinstated(shop.name, site), site, SELLER_WHY);
+  });
+}
+
+export async function notifySellerListingRemoved(listingId: string, removed: boolean, reason: string) {
+  await safely(async () => {
+    const admin = createAdminClient();
+    const { data } = await admin.from("listings").select("title,shops(owner_id)").eq("id", listingId).maybeSingle();
+    const row = data as unknown as { title: string; shops: { owner_id: string | null } } | null;
+    if (!row) return;
+    const seller = await userInfo(admin, row.shops.owner_id);
+    if (!seller) return;
+    const site = await siteUrl();
+    await deliver(seller.email, removed ? t.sellerListingRemoved(row.title, reason, site) : t.sellerListingRestored(row.title, site), site, SELLER_WHY);
+  });
+}

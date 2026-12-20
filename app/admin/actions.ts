@@ -5,6 +5,7 @@ import { createClient } from "@/lib/auth/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { refundOrder, transferToSeller, type PaidOrder } from "@/lib/payments";
 import { stripeConfigured } from "@/lib/stripe";
+import { notifySellerListingRemoved, notifySellerShopStatus } from "@/lib/email/notify";
 
 export type ReviewState = { error?: string; message?: string };
 
@@ -96,4 +97,85 @@ export async function updateCommission(_prev: CommissionState, formData: FormDat
 
   revalidatePath("/admin/settings");
   return { message: `Saved. New orders will use ${percent}%.` };
+}
+
+// ---------- Suspending sellers and removing listings ----------
+
+export type ModerationState = { error?: string; message?: string };
+
+function reasonOf(formData: FormData) {
+  return String(formData.get("reason") ?? "").trim().slice(0, 300);
+}
+
+// Hides a shop and its listings, and stops new orders. Orders already paid carry on as normal.
+export async function suspendShop(_prev: ModerationState, formData: FormData): Promise<ModerationState> {
+  if (!(await requireAdmin())) return { error: "You don’t have access to this." };
+  const id = String(formData.get("id") ?? "");
+  const reason = reasonOf(formData);
+  if (!UUID.test(id)) return { error: "That shop couldn’t be found." };
+  if (reason.length < 3) return { error: "Please give a short reason. The seller will be told it." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_set_shop_suspended", { p_shop: id, p_suspended: true, p_reason: reason });
+  if (error) return { error: "We couldn’t suspend that shop. Please try again." };
+
+  await notifySellerShopStatus(id, true, reason);
+  revalidatePath("/admin/sellers");
+  revalidatePath("/dashboard");
+  revalidatePath("/");
+  revalidatePath(`/shop/${id}`);
+  return { message: "Suspended." };
+}
+
+export async function reinstateShop(_prev: ModerationState, formData: FormData): Promise<ModerationState> {
+  if (!(await requireAdmin())) return { error: "You don’t have access to this." };
+  const id = String(formData.get("id") ?? "");
+  if (!UUID.test(id)) return { error: "That shop couldn’t be found." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_set_shop_suspended", { p_shop: id, p_suspended: false, p_reason: "" });
+  if (error) return { error: "We couldn’t reinstate that shop. Please try again." };
+
+  await notifySellerShopStatus(id, false, "");
+  revalidatePath("/admin/sellers");
+  revalidatePath("/dashboard");
+  revalidatePath("/");
+  revalidatePath(`/shop/${id}`);
+  return { message: "Reinstated." };
+}
+
+// Takes a listing off the site for good (the seller can't bring it back by editing it)
+export async function removeListing(_prev: ModerationState, formData: FormData): Promise<ModerationState> {
+  if (!(await requireAdmin())) return { error: "You don’t have access to this." };
+  const id = String(formData.get("id") ?? "");
+  const reason = reasonOf(formData);
+  if (!UUID.test(id)) return { error: "That listing couldn’t be found." };
+  if (reason.length < 3) return { error: "Please give a short reason. The seller will be told it." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_set_listing_removed", { p_listing: id, p_removed: true, p_reason: reason });
+  if (error) return { error: "We couldn’t remove that listing. Please try again." };
+
+  await notifySellerListingRemoved(id, true, reason);
+  revalidatePath("/admin/listings");
+  revalidatePath("/dashboard");
+  revalidatePath("/");
+  revalidatePath(`/listing/${id}`);
+  return { message: "Removed." };
+}
+
+// Puts a removed listing back into the review queue
+export async function restoreListing(_prev: ModerationState, formData: FormData): Promise<ModerationState> {
+  if (!(await requireAdmin())) return { error: "You don’t have access to this." };
+  const id = String(formData.get("id") ?? "");
+  if (!UUID.test(id)) return { error: "That listing couldn’t be found." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_set_listing_removed", { p_listing: id, p_removed: false, p_reason: "" });
+  if (error) return { error: "We couldn’t restore that listing. Please try again." };
+
+  await notifySellerListingRemoved(id, false, "");
+  revalidatePath("/admin/listings");
+  revalidatePath("/dashboard");
+  return { message: "Restored. It’s back in the review queue." };
 }

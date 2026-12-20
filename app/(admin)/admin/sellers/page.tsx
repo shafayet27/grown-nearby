@@ -6,6 +6,8 @@ import { getAdmin } from "@/lib/admin";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { formatDate } from "@/lib/orders";
 import { pounds } from "@/lib/shop";
+import { reinstateShop, suspendShop } from "@/app/admin/actions";
+import ModerationForm from "@/components/ModerationForm";
 
 export const metadata: Metadata = { title: "Sellers – Admin – Grown Nearby" };
 
@@ -23,7 +25,8 @@ export default function AdminSellersPage() {
   );
 }
 
-type Shop = { id: string; owner_id: string | null; name: string; area: string; created_at: string };
+type Shop = { id: string; owner_id: string | null; name: string; area: string; created_at: string; suspended_at: string | null };
+type Moderation = { shop_id: string; reason: string };
 type ListingRow = { shop_id: string; status: string; active: boolean };
 type OrderRow = { shop_id: string; status: string; payment_status: string; total_pence: number };
 type PayoutRow = { shop_id: string; payouts_enabled: boolean; stripe_account_id: string | null };
@@ -35,7 +38,7 @@ async function SellersContent() {
 
   const { data: shopData } = await supabase
     .from("shops")
-    .select("id,owner_id,name,area,created_at")
+    .select("id,owner_id,name,area,created_at,suspended_at")
     .order("created_at", { ascending: false })
     .limit(100);
   const shops = (shopData ?? []) as Shop[];
@@ -46,6 +49,8 @@ async function SellersContent() {
   const orders = (orderData ?? []) as OrderRow[];
   const { data: payoutData } = await supabase.from("shop_payouts").select("shop_id,payouts_enabled,stripe_account_id");
   const payouts = (payoutData ?? []) as PayoutRow[];
+  const { data: modData } = await supabase.from("shop_moderation").select("shop_id,reason");
+  const reasons = new Map(((modData ?? []) as Moderation[]).map((m) => [m.shop_id, m.reason]));
 
   // Seller email addresses are only available to the server, so we look them up here
   const admin = createAdminClient();
@@ -69,7 +74,7 @@ async function SellersContent() {
       <p className="mt-1 text-green-900/70">{shops.length} shop{shops.length === 1 ? "" : "s"}.</p>
 
       <div className="mt-5 overflow-x-auto rounded-2xl border border-green-100">
-        <table className="w-full min-w-[52rem] text-left text-sm">
+        <table className="w-full min-w-[60rem] text-left text-sm">
           <thead className="bg-green-50 text-green-900">
             <tr>
               <th className="px-3 py-3 font-semibold">Shop</th>
@@ -79,6 +84,8 @@ async function SellersContent() {
               <th className="px-3 py-3 text-right font-semibold">Orders</th>
               <th className="px-3 py-3 text-right font-semibold">Sales</th>
               <th className="px-3 py-3 font-semibold">Payouts</th>
+              <th className="px-3 py-3 font-semibold">Status</th>
+              <th className="px-3 py-3 font-semibold"><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
           <tbody className="divide-y divide-green-100">
@@ -107,6 +114,24 @@ async function SellersContent() {
                     ) : (
                       <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-700">Not set up</span>
                     )}
+                  </td>
+                  <td className="px-3 py-3">
+                    {s.suspended_at ? (
+                      <>
+                        <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">Suspended</span>
+                        {reasons.get(s.id) && <span className="mt-1 block max-w-[14rem] break-words text-xs text-green-900/70">{reasons.get(s.id)}</span>}
+                      </>
+                    ) : (
+                      <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-semibold text-green-800">Active</span>
+                    )}
+                  </td>
+                  <td className="px-3 py-3">
+                    {s.owner_id &&
+                      (s.suspended_at ? (
+                        <ModerationForm action={reinstateShop} id={s.id} label="Reinstate" />
+                      ) : (
+                        <ModerationForm action={suspendShop} id={s.id} label="Suspend" reasonLabel="Reason (the seller is told this)" danger />
+                      ))}
                   </td>
                 </tr>
               );

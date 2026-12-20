@@ -24,7 +24,7 @@ export type PaidOrder = {
 type CheckoutOrder = {
   id: string;
   delivery_fee_pence: number;
-  shops: { name: string };
+  shops: { name: string; suspended_at: string | null };
   order_items: { title: string; unit: string; price_pence: number; quantity: number }[];
 };
 
@@ -37,13 +37,14 @@ export async function startCheckout(
 ): Promise<{ url?: string; error?: string }> {
   const { data } = await db
     .from("orders")
-    .select("id,delivery_fee_pence,shops(name),order_items(title,unit,price_pence,quantity)")
+    .select("id,delivery_fee_pence,shops(name,suspended_at),order_items(title,unit,price_pence,quantity)")
     .eq("payment_group", groupId)
     .eq("buyer_id", userId)
     .eq("payment_status", "unpaid")
     .eq("status", "placed");
   const orders = (data ?? []) as unknown as CheckoutOrder[];
   if (orders.length === 0) return { error: "There’s nothing left to pay for in that order." };
+  if (orders.some((o) => o.shops.suspended_at)) return { error: "One of the sellers isn’t taking orders right now, so this can’t be paid for." };
 
   const lineItems = orders.flatMap((o) => [
     ...o.order_items.map((i) => ({

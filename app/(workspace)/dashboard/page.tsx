@@ -95,6 +95,8 @@ async function OverviewContent() {
   const live = listings.filter((l) => l.status === "approved" && l.active).length;
   const waiting = listings.filter((l) => l.status === "pending").length;
   const rejected = listings.filter((l) => l.status === "rejected");
+  const removedListings = listings.filter((l) => l.status === "removed");
+  const { data: moderation } = await supabase.from("shop_moderation").select("reason").eq("shop_id", shop.id).maybeSingle();
 
   const { data: isAdmin } = await supabase.rpc("is_admin");
 
@@ -107,6 +109,8 @@ async function OverviewContent() {
   ];
   const doneCount = steps.filter((s) => s.done).length;
   const attention: { text: string; href: string }[] = [];
+  if (moderation) attention.push({ text: `Your shop is suspended, so buyers can’t see it or order from you. Reason: ${moderation.reason}. Please contact us if you think this is a mistake.`, href: "/contact" });
+  removedListings.forEach((l) => attention.push({ text: `“${l.title}” was removed${l.review_note ? `: ${l.review_note}` : "."}`, href: `/dashboard/listings/${l.id}` }));
   if (!payouts?.payouts_enabled) attention.push({ text: "Buyers can’t check out with your shop until you set up payouts.", href: "/dashboard/payments" });
   if (!contact?.phone) attention.push({ text: "Add a contact number so buyers can reach you about their orders.", href: "/dashboard/settings" });
   if (money.failedPayouts > 0) attention.push({ text: `${money.failedPayouts} payout${money.failedPayouts === 1 ? "" : "s"} didn’t go through. Retry from Payments.`, href: "/dashboard/payments" });

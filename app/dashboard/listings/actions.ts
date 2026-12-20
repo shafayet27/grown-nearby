@@ -101,8 +101,9 @@ export async function createListing(_prev: ListingState, formData: FormData): Pr
   const parsed = parse(formData);
   if ("error" in parsed) return { error: parsed.error };
 
-  const { data: shop } = await supabase.from("shops").select("id").eq("owner_id", userId).maybeSingle();
+  const { data: shop } = await supabase.from("shops").select("id,suspended_at").eq("owner_id", userId).maybeSingle();
   if (!shop) return { error: "Please open your shop first." };
+  if (shop.suspended_at) return { error: "Your shop is suspended, so you can’t add listings right now. Please contact us." };
 
   const { data: row, error } = await supabase
     .from("listings")

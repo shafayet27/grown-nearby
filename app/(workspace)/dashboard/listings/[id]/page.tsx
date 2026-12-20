@@ -95,6 +95,11 @@ async function EditContent({ params, searchParams }: { params: Params; searchPar
           This listing is waiting for approval. It isn’t visible to buyers yet.
         </p>
       )}
+      {l.status === "removed" && (
+        <p className="mt-4 rounded-xl bg-red-50 p-4 text-red-800">
+          This listing was removed by Grown Nearby{l.review_note ? `: ${l.review_note}` : "."} It can’t be edited or sold. If you think this is a mistake, please contact us.
+        </p>
+      )}
       {l.status === "rejected" && (
         <p className="mt-4 rounded-xl bg-red-50 p-4 text-red-800">
           Not approved{l.review_note ? `: ${l.review_note}` : "."} Make the changes below and save to send it for another check.

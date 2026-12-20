@@ -252,3 +252,58 @@ export function adminNewSeller(shopName: string, area: string, ownerEmail: strin
     ],
   };
 }
+
+// ---------- Moderation emails to the seller ----------
+
+export function sellerShopSuspended(shopName: string, reason: string, site: string): EmailContent {
+  return {
+    subject: "Your Grown Nearby shop has been suspended",
+    preheader: `${shopName} is hidden while we look into this.`,
+    heading: "Your shop has been suspended",
+    blocks: [
+      { type: "p", text: `We’ve suspended ${shopName}. Your shop and listings are hidden from buyers, and nobody can place new orders with you for now.` },
+      { type: "facts", rows: [["Reason", reason]] },
+      { type: "p", text: "Any orders that were already paid for are unaffected. Please carry on looking after those buyers as normal." },
+      { type: "button", label: "Contact us", url: `${site}/contact` },
+      { type: "note", text: "If you think this is a mistake, or you’ve fixed the problem, get in touch and we’ll take another look." },
+    ],
+  };
+}
+
+export function sellerShopReinstated(shopName: string, site: string): EmailContent {
+  return {
+    subject: "Your Grown Nearby shop is back",
+    preheader: `${shopName} is visible to buyers again.`,
+    heading: "Your shop is back",
+    blocks: [
+      { type: "p", text: `Good news: ${shopName} has been reinstated. Your listings are visible to buyers again and you can take orders.` },
+      { type: "button", label: "Open my shop manager", url: `${site}/dashboard` },
+    ],
+  };
+}
+
+export function sellerListingRemoved(title: string, reason: string, site: string): EmailContent {
+  return {
+    subject: `A listing was removed: ${title}`,
+    preheader: "We’ve taken one of your listings off Grown Nearby.",
+    heading: "A listing was removed",
+    blocks: [
+      { type: "p", text: `We’ve removed “${title}” from Grown Nearby, so buyers can no longer see or order it.` },
+      { type: "facts", rows: [["Reason", reason]] },
+      { type: "button", label: "View my listings", url: `${site}/dashboard/listings` },
+      { type: "note", text: "If you think this is a mistake, please get in touch using the Contact page and we’ll take another look." },
+    ],
+  };
+}
+
+export function sellerListingRestored(title: string, site: string): EmailContent {
+  return {
+    subject: `A listing was restored: ${title}`,
+    preheader: "It’s back in the review queue.",
+    heading: "A listing was restored",
+    blocks: [
+      { type: "p", text: `“${title}” has been restored and is back in our review queue. It will show to buyers once it’s approved.` },
+      { type: "button", label: "View my listings", url: `${site}/dashboard/listings` },
+    ],
+  };
+}
