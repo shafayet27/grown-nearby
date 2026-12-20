@@ -71,9 +71,10 @@ async function loadOrder(admin: Admin, orderId: string) {
   const row = data as unknown as OrderRecord | null;
   if (!row) return null;
 
-  const [{ data: contact }, { data: option }] = await Promise.all([
+  const [{ data: contact }, { data: option }, { data: handover }] = await Promise.all([
     admin.from("shop_contact").select("phone").eq("shop_id", row.shop_id).maybeSingle(),
     admin.from("delivery_options").select("notes").eq("shop_id", row.shop_id).eq("method", row.delivery_method).maybeSingle(),
+    admin.from("order_handover").select("code").eq("order_id", row.id).maybeSingle(),
   ]);
 
   const order: EmailOrder = {
@@ -95,6 +96,7 @@ async function loadOrder(admin: Admin, orderId: string) {
     shopArea: row.shops.area,
     sellerPhone: (contact as { phone?: string } | null)?.phone ?? null,
     deliveryNotes: (option as { notes?: string | null } | null)?.notes || null,
+    handoverCode: (handover as { code?: string } | null)?.code ?? null,
     items: row.order_items.map((i) => ({ title: i.title, unit: i.unit, pricePence: i.price_pence, quantity: i.quantity })),
   };
   return { row, order };

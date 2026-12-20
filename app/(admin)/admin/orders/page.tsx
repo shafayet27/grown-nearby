@@ -5,7 +5,8 @@ import { connection } from "next/server";
 import { getAdmin } from "@/lib/admin";
 import { formatDate, statusInfo } from "@/lib/orders";
 import { pounds } from "@/lib/shop";
-import { adminRetryPayout, adminRetryRefund } from "@/app/admin/actions";
+import { adminCompleteOrder, adminRetryPayout, adminRetryRefund } from "@/app/admin/actions";
+import ModerationForm from "@/components/ModerationForm";
 
 export const metadata: Metadata = { title: "Orders – Admin – Grown Nearby" };
 
@@ -147,6 +148,8 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
                             <button className="text-xs font-semibold text-green-700 underline">Retry</button>
                           </form>
                         )
+                      ) : o.status === "ready" && o.payment_status === "paid" && o.delivery_method !== "courier" ? (
+                        <ModerationForm action={adminCompleteOrder} id={o.id} label="Complete without code" reasonLabel="Why? (kept for your records)" danger />
                       ) : (
                         "–"
                       )}

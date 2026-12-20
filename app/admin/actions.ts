@@ -5,7 +5,7 @@ import { createClient } from "@/lib/auth/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { refundOrder, transferToSeller, type PaidOrder } from "@/lib/payments";
 import { stripeConfigured } from "@/lib/stripe";
-import { notifySellerListingRemoved, notifySellerShopStatus } from "@/lib/email/notify";
+import { notifyOrderStatus, notifySellerListingRemoved, notifySellerShopStatus } from "@/lib/email/notify";
 
 export type ReviewState = { error?: string; message?: string };
 
@@ -178,4 +178,33 @@ export async function restoreListing(_prev: ModerationState, formData: FormData)
   revalidatePath("/admin/listings");
   revalidatePath("/dashboard");
   return { message: "Restored. It’s back in the review queue." };
+}
+
+// For when a buyer can't give their handover code (lost it, or the seller locked the order with wrong tries):
+// completes the order without it and pays the seller. A reason is kept for your records.
+export async function adminCompleteOrder(_prev: ModerationState, formData: FormData): Promise<ModerationState> {
+  if (!(await requireAdmin())) return { error: "You don’t have access to this." };
+  const id = String(formData.get("id") ?? "");
+  const reason = reasonOf(formData);
+  if (!UUID.test(id)) return { error: "That order couldn’t be found." };
+  if (reason.length < 3) return { error: "Please give a short reason for your records." };
+
+  const admin = createAdminClient();
+  const { data: order } = await admin.from("orders").select(ORDER_FIELDS).eq("id", id).maybeSingle();
+  if (!order || order.status !== "ready" || order.payment_status !== "paid") {
+    return { error: "Only paid orders marked as ready can be completed." };
+  }
+  const { data: shop } = await admin.from("shops").select("owner_id").eq("id", order.shop_id).maybeSingle();
+  if (!shop?.owner_id) return { error: "That seller couldn’t be found." };
+
+  const { data: updated, error } = await admin.rpc("admin_set_order_status", { p_order: id, p_status: "completed", p_actor: shop.owner_id });
+  if (error || !updated) return { error: "We couldn’t complete that order. Please try again." };
+
+  await admin.from("order_handover").update({ override_reason: reason }).eq("order_id", id);
+  await notifyOrderStatus(id, "completed", shop.owner_id);
+  if (stripeConfigured()) await transferToSeller(admin, updated as PaidOrder);
+
+  revalidatePath("/admin/orders");
+  revalidatePath("/admin");
+  return { message: "Completed. The seller is being paid." };
 }

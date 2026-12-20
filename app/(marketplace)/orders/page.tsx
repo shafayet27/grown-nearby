@@ -52,6 +52,8 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
 
   // The seller's number, only for paid orders that are still live (the database decides)
   const { data: contacts } = orders.length > 0 ? await supabase.rpc("order_seller_contacts", { p_orders: orders.map((o) => o.id) }) : { data: [] };
+  const { data: codeRows } = orders.length > 0 ? await supabase.from("order_handover").select("order_id,code").in("order_id", orders.map((o) => o.id)) : { data: [] };
+  const codeByOrder = new Map<string, string>(((codeRows ?? []) as { order_id: string; code: string }[]).map((c) => [c.order_id, c.code]));
   const phoneByOrder = new Map<string, string>(((contacts ?? []) as { order_id: string; phone: string }[]).map((c) => [c.order_id, c.phone]));
 
   return (
@@ -88,7 +90,7 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
       ) : (
         <div className="mt-6 space-y-5">
           {orders.map((o) => (
-            <OrderCard key={o.id} order={o} role="buyer" sellerPhone={phoneByOrder.get(o.id) ?? null} />
+            <OrderCard key={o.id} order={o} role="buyer" sellerPhone={phoneByOrder.get(o.id) ?? null} handoverCode={codeByOrder.get(o.id) ?? null} />
           ))}
         </div>
       )}

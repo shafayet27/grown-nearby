@@ -6,8 +6,8 @@ export const business = {
   address: "[YOUR BUSINESS ADDRESS, INCLUDING POSTCODE]",
   email: "[YOUR SUPPORT EMAIL ADDRESS]",
   hostingRegion: "[WHERE YOUR SUPABASE DATABASE IS HOSTED, for example London]",
-  lastUpdated: "13 December 2026",
-  version: "2026-12-13", // saved with each sign-up, so we know which terms were accepted
+  lastUpdated: "20 December 2026",
+  version: "2026-12-20", // saved with each sign-up, so we know which terms were accepted
 };
 
 export type Business = typeof business;

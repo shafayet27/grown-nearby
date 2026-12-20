@@ -32,6 +32,7 @@ export function helpDoc(b: Business): LegalDoc {
         id: "problems",
         title: "Problems with an order",
         body: [
+          "What is the handover code? Each collection or delivery order has a secret 4-digit code on your order page. Give it to the seller only when you have your food. It is how we know your order arrived, and it releases the seller’s payment. Never read it out before you have your food.",
           "My food is not right. What do I do? Tell the seller first, as soon as you notice, ideally within 24 hours. If that does not fix it, email us with your order number. Our Refunds and cancellations page explains what happens.",
           `How do I contact you? Email ${b.email}.`,
           { links: [{ label: "Contact us", href: "/contact" }] },
@@ -44,7 +45,8 @@ export function helpDoc(b: Business): LegalDoc {
           "Who can sell? Anyone in Birmingham who grows, farms, makes or cooks food, as long as they are registered as a food business with their local council (free, and at least 28 days before they start) and have any approval their food needs.",
           "How do I start? Open a shop: create a seller account, name your shop, add your address, choose how buyers get their food, and set up payouts with Stripe. Then add listings. We check each one before it appears.",
           "What does it cost? There is no fee to open a shop. We take a commission on the item price of each order, shown in your shop manager under Payments. Delivery charges are all yours. We currently cover the card payment fees.",
-          "When do I get paid? After you mark an order as completed. Payouts go through Stripe to your bank account.",
+          "When do I get paid? When an order is completed. For collection and delivery by you, that is when you enter the 4-digit handover code the buyer gives you; for courier orders, when you mark the order as posted and then completed. Payouts go through Stripe to your bank account.",
+          "What is the handover code? Every order has a secret 4-digit code that only the buyer can see on their order page. Ask for it when you hand the food over. If the buyer cannot give it to you, contact us.",
           "How do delivery charges work? Under Settings in your shop manager you can turn on collection, delivery by yourself, or courier, and set your delivery charge (use 0 for free delivery).",
           "Why was my listing sent back for review? Changing the title, description, category, allergens, whether it keeps, organic details, or photos on a live listing means we check it again.",
           { links: [{ label: "Open a shop", href: "/sell" }, { label: "Seller terms", href: "/seller-terms" }] },

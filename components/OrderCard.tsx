@@ -4,6 +4,7 @@ import { formatDate, methodLabel, readyLabel, statusInfo, type OrderRow } from "
 import { payNow, retryPayout } from "@/app/orders/actions";
 import StatusButton from "./StatusButton";
 import { telHref } from "@/lib/contact";
+import HandoverForm from "./HandoverForm";
 
 function paymentLabel(o: OrderRow) {
   if (o.payment_status === "refunded") return "Refunded";
@@ -11,11 +12,12 @@ function paymentLabel(o: OrderRow) {
   return o.status === "cancelled" ? "Cancelled" : "Awaiting payment";
 }
 
-export default function OrderCard({ order: o, role, sellerPhone }: { order: OrderRow; role: "buyer" | "seller"; sellerPhone?: string | null }) {
+export default function OrderCard({ order: o, role, sellerPhone, handoverCode }: { order: OrderRow; role: "buyer" | "seller"; sellerPhone?: string | null; handoverCode?: string | null }) {
   const chip = statusInfo(o.status, o.delivery_method);
   const paid = o.payment_status === "paid";
   const open = o.status === "placed" || o.status === "confirmed" || o.status === "ready";
   const awaitingPayment = o.payment_status === "unpaid" && o.status === "placed";
+  const needsCode = o.delivery_method !== "courier";
 
   return (
     <article className="rounded-2xl border border-green-100">
@@ -41,6 +43,16 @@ export default function OrderCard({ order: o, role, sellerPhone }: { order: Orde
           <div className="rounded-xl bg-green-50 p-3">
             <p><strong>{o.buyer_name}</strong> · <a href={`tel:${o.buyer_phone.replace(/[^\d+]/g, "")}`} className="underline">{o.buyer_phone}</a></p>
             {o.delivery_address && <p className="mt-1 break-words">Deliver to: {o.delivery_address}, {o.delivery_postcode}</p>}
+          </div>
+        )}
+
+        {role === "buyer" && paid && open && needsCode && handoverCode && (
+          <div className="rounded-xl border-2 border-green-700 p-3">
+            <p className="font-semibold">Your handover code</p>
+            <p className="mt-1 text-3xl font-extrabold tracking-[0.3em] text-green-900">{handoverCode}</p>
+            <p className="mt-1 text-xs text-green-900/80">
+              Give this code to the seller when you receive your food, and not before. It’s how we know you got it, and it’s what releases the seller’s payment.
+            </p>
           </div>
         )}
 
@@ -73,7 +85,7 @@ export default function OrderCard({ order: o, role, sellerPhone }: { order: Orde
               </p>
             )}
             {o.status !== "completed" && o.status !== "cancelled" && (
-              <p className="text-xs text-green-900/70">You’re paid when you mark the order as completed.</p>
+              <p className="text-xs text-green-900/70">{needsCode ? "You’re paid when you hand the order over and enter the buyer’s 4-digit code." : "You’re paid when you mark the order as completed."}</p>
             )}
           </div>
         )}
@@ -103,7 +115,8 @@ export default function OrderCard({ order: o, role, sellerPhone }: { order: Orde
         <footer className="flex flex-col gap-3 border-t border-green-100 px-4 py-3 sm:flex-row">
           {o.status === "placed" && <StatusButton id={o.id} status="confirmed" label="Confirm order" />}
           {o.status === "confirmed" && <StatusButton id={o.id} status="ready" label={`Mark as: ${readyLabel(o.delivery_method)}`} />}
-          {o.status === "ready" && <StatusButton id={o.id} status="completed" label="Mark as completed and get paid" />}
+          {o.status === "ready" && !needsCode && <StatusButton id={o.id} status="completed" label="Mark as completed and get paid" />}
+          {o.status === "ready" && needsCode && <HandoverForm id={o.id} />}
           <StatusButton id={o.id} status="cancelled" label={o.status === "placed" ? "Decline and refund" : "Cancel and refund"} variant="danger" confirmText="Cancel this order? The buyer will be refunded in full." />
         </footer>
       )}

@@ -23,6 +23,7 @@ export type EmailOrder = {
   shopArea: string;
   sellerPhone: string | null;
   deliveryNotes: string | null;
+  handoverCode: string | null;
   items: { title: string; unit: string; pricePence: number; quantity: number }[];
 };
 
@@ -41,6 +42,14 @@ function itemLines(o: EmailOrder): Block {
       { label: "Total", value: pounds(o.totalPence), strong: true, rule: true },
     ],
   };
+}
+
+// The buyer's secret code, shown for collection and seller-delivery orders
+function codeBlocks(code: string): Block[] {
+  return [
+    { type: "facts", title: "Your handover code", rows: [["Give this to the seller when you receive your food", code.split("").join(" ")]] },
+    { type: "note", text: "Only share the code once you have your food in your hands. It’s how we know your order arrived, and it’s what releases the seller’s payment." },
+  ];
 }
 
 function sellerBox(o: EmailOrder): Block {
@@ -67,6 +76,7 @@ export function buyerOrderConfirmation(o: EmailOrder, site: string, buyerName: s
   if (o.deliveryAddress) {
     blocks.push({ type: "facts", title: "Delivering to", rows: [["Address", `${o.deliveryAddress}\n${o.deliveryPostcode ?? ""}`.trim()]] });
   }
+  if (o.deliveryMethod !== "courier" && o.handoverCode) blocks.push(...codeBlocks(o.handoverCode));
   blocks.push({ type: "button", label: "View my order", url: `${site}/orders` });
   blocks.push({
     type: "note",
@@ -106,7 +116,9 @@ export function buyerOrderUpdate(o: EmailOrder, kind: "confirmed" | "ready" | "c
     line = `Order #${o.number} from ${o.shopName} is now marked as complete. We hope you enjoy it.`;
   }
 
-  const blocks: Block[] = [{ type: "p", text: `${hello} ${line}` }, sellerBox(o), { type: "button", label: "View my order", url: `${site}/orders` }];
+  const blocks: Block[] = [{ type: "p", text: `${hello} ${line}` }, sellerBox(o)];
+  if (kind === "ready" && o.deliveryMethod !== "courier" && o.handoverCode) blocks.push(...codeBlocks(o.handoverCode));
+  blocks.push({ type: "button", label: "View my order", url: `${site}/orders` });
   if (kind === "completed") {
     blocks.push({ type: "note", text: "If anything isn’t right, please contact the seller first. You can also read our refund policy on the website." });
   }
@@ -161,7 +173,13 @@ export function sellerNewOrder(o: EmailOrder, site: string): EmailContent {
       ],
     },
     { type: "button", label: "View order and confirm", url: `${site}/dashboard/orders` },
-    { type: "note", text: "You’re paid when you mark the order as completed. Please check allergens with the buyer if they’ve left a note about them." },
+    {
+      type: "note",
+      text:
+        o.deliveryMethod === "courier"
+          ? "You’re paid when you mark the order as completed. Please check allergens with the buyer if they’ve left a note about them."
+          : "You’re paid when you hand the order over and enter the buyer’s 4-digit code, which they can see on their order. Please check allergens with the buyer if they’ve left a note about them.",
+    },
   ];
   return {
     subject: `New order #${o.number}: ${pounds(o.totalPence)}`,

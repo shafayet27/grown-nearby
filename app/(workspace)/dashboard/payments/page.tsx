@@ -98,7 +98,7 @@ async function PaymentsContent({ searchParams }: { searchParams: SearchParams })
         <h2 className="text-lg font-bold">{ready ? "Payouts are set up" : "Set up payouts"}</h2>
         {ready ? (
           <>
-            <p className="mt-1">You’re paid when you mark an order as completed. The money goes to your Stripe account, then to your bank.</p>
+            <p className="mt-1">You’re paid when an order is completed: for collection and delivery that’s when the buyer gives you their 4-digit code. The money goes to your Stripe account, then to your bank.</p>
             <form action={openStripeDashboard} className="mt-3">
               <button className="rounded-full border-2 border-green-700 px-5 py-2 font-semibold text-green-700 hover:bg-green-100">Open my Stripe dashboard</button>
             </form>
@@ -128,7 +128,7 @@ async function PaymentsContent({ searchParams }: { searchParams: SearchParams })
       </section>
 
       <p className="mt-4 rounded-xl bg-green-50 p-4 text-sm text-green-900">
-        Grown Nearby keeps {commissionPercent}% of the item price on each order. Delivery charges are all yours. You’re paid after you mark an order completed.
+        Grown Nearby keeps {commissionPercent}% of the item price on each order. Delivery charges are all yours. You’re paid when an order is completed, which for collection and delivery means entering the buyer’s 4-digit code.
       </p>
 
       <section className="mt-6">

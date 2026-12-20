@@ -16,8 +16,35 @@ function refresh() {
   revalidatePath("/dashboard");
 }
 
-// Buyers (cancel) and sellers (confirm, ready, complete, cancel) change an order's status here.
-// The database decides who may do what. Money moves afterwards: refunds on cancel, payout on complete.
+type Applied = { ok: boolean };
+
+// Moves an order to its next status, then moves any money. The database decides who may do what.
+async function applyStatus(id: string, status: string, userId: string): Promise<Applied> {
+  const supabase = await createClient();
+
+  // Only people who can already see this order may change it
+  const { data: visible } = await supabase.from("orders").select("id").eq("id", id).maybeSingle();
+  if (!visible) return { ok: false };
+
+  const admin = createAdminClient();
+  const { data: updated, error } = await admin.rpc("admin_set_order_status", {
+    p_order: id,
+    p_status: status,
+    p_actor: userId,
+  });
+  if (error || !updated) return { ok: false };
+
+  const order = updated as PaidOrder & { status: string };
+  await notifyOrderStatus(id, status, userId); // before any refund, so the order still shows as paid
+  if (order.payment_status === "paid" && stripeConfigured()) {
+    if (status === "cancelled") await refundOrder(admin, order);
+    if (status === "completed") await transferToSeller(admin, order);
+  }
+  return { ok: true };
+}
+
+// Buyers (cancel) and sellers (confirm, ready, cancel, and complete for courier orders) change an order's status here.
+// Collection and seller-delivery orders can only be completed with the buyer's handover code (see completeWithCode).
 export async function setOrderStatus(formData: FormData): Promise<void> {
   const id = String(formData.get("id") ?? "");
   const status = String(formData.get("status") ?? "");
@@ -28,28 +55,57 @@ export async function setOrderStatus(formData: FormData): Promise<void> {
   const userId = data?.claims?.sub;
   if (!userId) return;
 
-  // Only people who can already see this order may change it
-  const { data: visible } = await supabase.from("orders").select("id").eq("id", id).maybeSingle();
-  if (!visible) return;
+  if (status === "completed") {
+    const admin = createAdminClient();
+    const { data: o } = await admin.from("orders").select("delivery_method").eq("id", id).maybeSingle();
+    if (!o || o.delivery_method !== "courier") return; // those need the code
+  }
+
+  await applyStatus(id, status, userId);
+  refresh();
+}
+
+export type HandoverState = { error?: string; message?: string };
+
+// The seller hands the order over, asks the buyer for their 4-digit code, and types it in.
+// A correct code marks the order completed, which pays the seller.
+export async function completeWithCode(_prev: HandoverState, formData: FormData): Promise<HandoverState> {
+  const id = String(formData.get("id") ?? "");
+  const code = String(formData.get("code") ?? "").trim();
+  if (!UUID.test(id)) return { error: "That order couldn’t be found." };
+  if (!/^\d{4}$/.test(code)) return { error: "Please enter the buyer’s 4-digit code." };
+
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const userId = data?.claims?.sub;
+  if (!userId) return { error: "Please sign in first." };
 
   const admin = createAdminClient();
-  const { data: updated, error } = await admin.rpc("admin_set_order_status", {
-    p_order: id,
-    p_status: status,
-    p_actor: userId,
-  });
-  if (error || !updated) {
-    refresh();
-    return;
-  }
+  const { data: o } = await admin
+    .from("orders")
+    .select("shop_id,delivery_method,status,payment_status")
+    .eq("id", id)
+    .maybeSingle();
+  if (!o) return { error: "That order couldn’t be found." };
 
-  const order = updated as PaidOrder & { status: string };
-  await notifyOrderStatus(id, status, userId); // before any refund, so the order still shows as paid
-  if (order.payment_status === "paid" && stripeConfigured()) {
-    if (status === "cancelled") await refundOrder(admin, order);
-    if (status === "completed") await transferToSeller(admin, order);
+  const { data: shop } = await admin.from("shops").select("owner_id").eq("id", o.shop_id).maybeSingle();
+  if (!shop || shop.owner_id !== userId) return { error: "That order couldn’t be found." };
+  if (o.delivery_method === "courier") return { error: "Courier orders don’t use a code." };
+  if (o.payment_status !== "paid" || o.status !== "ready") return { error: "Mark the order as ready first." };
+
+  const { data: result } = await admin.rpc("verify_handover_code", { p_order: id, p_code: code });
+  if (result === "locked") {
+    return { error: "Too many wrong codes, so this order is locked. Please contact us and we’ll sort it out." };
   }
+  if (typeof result === "string" && result.startsWith("wrong:")) {
+    const left = Number(result.split(":")[1]);
+    return { error: `That code doesn’t match. ${left} ${left === 1 ? "try" : "tries"} left. Please check it with the buyer.` };
+  }
+  if (result !== "ok") return { error: "We couldn’t check that code. Please contact us." };
+
+  const applied = await applyStatus(id, "completed", userId);
   refresh();
+  return applied.ok ? { message: "Handed over. Your payout is on its way." } : { error: "Something went wrong. Please try again." };
 }
 
 // Pays for an order that was placed but not paid yet
