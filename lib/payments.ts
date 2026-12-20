@@ -2,6 +2,7 @@ import { getOrigin } from "@/lib/origin";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { createClient } from "@/lib/auth/server";
 import { stripe } from "@/lib/stripe";
+import { notifyAdminProblem, notifyOrdersPaid, notifyPayoutSent, notifyRefunded } from "@/lib/email/notify";
 
 // SERVER ONLY. Everything here moves money or marks orders as paid.
 
@@ -98,12 +99,13 @@ export async function finalizeSession(
 
   const admin = createAdminClient();
   const { data: rows } = await admin.from("orders").select("id,status,payment_status,total_pence").in("id", ids);
+  const newlyPaid: string[] = [];
 
   for (const o of rows ?? []) {
     if (o.payment_status !== "unpaid") continue; // already handled
 
     if (o.status === "placed") {
-      await admin
+      const { data: changed } = await admin
         .from("orders")
         .update({
           payment_status: "paid",
@@ -112,23 +114,28 @@ export async function finalizeSession(
           stripe_charge: pi.latest_charge,
         })
         .eq("id", o.id)
-        .eq("payment_status", "unpaid");
+        .eq("payment_status", "unpaid")
+        .select("id");
+      // Only the first of the webhook and the return page gets here with a change, so emails go out once
+      if (changed && changed.length > 0) newlyPaid.push(o.id);
     } else {
       // The buyer cancelled this order while the payment was in progress: give the money back
       try {
         await stripe.createRefund({ payment_intent: pi.id, amount: o.total_pence, metadata: { order_id: o.id } }, `refund-${o.id}`);
         await admin.from("orders").update({ payment_status: "refunded" }).eq("id", o.id);
+        await notifyRefunded(o.id);
       } catch {
         // left as unpaid and cancelled: an admin can see it needs attention
       }
     }
   }
+  if (newlyPaid.length > 0) await notifyOrdersPaid(newlyPaid);
   return { paid: true, count: ids.length };
 }
 
 // A paid order was cancelled: refund the buyer in full
-export async function refundOrder(admin: Admin, order: PaidOrder) {
-  if (!order.stripe_payment_intent) return;
+export async function refundOrder(admin: Admin, order: PaidOrder): Promise<boolean> {
+  if (!order.stripe_payment_intent) return false;
   try {
     await stripe.createRefund(
       { payment_intent: order.stripe_payment_intent, amount: order.total_pence, metadata: { order_id: order.id } },
@@ -137,12 +144,20 @@ export async function refundOrder(admin: Admin, order: PaidOrder) {
     await admin.from("orders").update({ payment_status: "refunded" }).eq("id", order.id);
   } catch {
     // stays "paid" and "cancelled", which the order card shows as "refund pending"
+    await notifyAdminProblem(order.id, "refund");
+    return false;
   }
+  await notifyRefunded(order.id);
+  return true;
 }
 
 // An order was completed: pay the seller their share (items minus commission, plus delivery fee)
-export async function transferToSeller(admin: Admin, order: PaidOrder) {
-  const fail = () => admin.from("orders").update({ payout_status: "failed" }).eq("id", order.id);
+export async function transferToSeller(admin: Admin, order: PaidOrder): Promise<boolean> {
+  const fail = async () => {
+    await admin.from("orders").update({ payout_status: "failed" }).eq("id", order.id);
+    await notifyAdminProblem(order.id, "payout");
+    return false;
+  };
 
   const { data: payout } = await admin
     .from("shop_payouts")
@@ -151,8 +166,7 @@ export async function transferToSeller(admin: Admin, order: PaidOrder) {
     .maybeSingle();
 
   if (!payout?.stripe_account_id || order.seller_amount_pence <= 0) {
-    await fail();
-    return;
+    return fail();
   }
 
   try {
@@ -169,8 +183,10 @@ export async function transferToSeller(admin: Admin, order: PaidOrder) {
     );
     await admin.from("orders").update({ payout_status: "paid", stripe_transfer_id: t.id }).eq("id", order.id);
   } catch {
-    await fail();
+    return fail();
   }
+  await notifyPayoutSent(order.id);
+  return true;
 }
 
 // Keeps our copy of a seller's payout status in line with Stripe

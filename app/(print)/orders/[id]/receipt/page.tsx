@@ -79,6 +79,9 @@ async function ReceiptContent({ params }: { params: Params }) {
   const o = data as unknown as Row | null;
   if (!o || o.buyer_id !== userId) notFound();
 
+  const { data: contacts } = await supabase.rpc("order_seller_contacts", { p_orders: [o.id] });
+  const sellerPhone = ((contacts ?? []) as { phone: string }[])[0]?.phone ?? null;
+
   const paid = o.payment_status === "paid" || o.payment_status === "refunded";
   const status =
     o.payment_status === "refunded" ? "Refunded" : o.status === "cancelled" ? "Cancelled" : o.payment_status === "paid" ? "Paid" : "Awaiting payment";
@@ -117,6 +120,12 @@ async function ReceiptContent({ params }: { params: Params }) {
             <dt className="text-green-900/70">Sold by</dt>
             <dd className="font-semibold">{o.shops.name} (Birmingham {o.shops.area})</dd>
           </div>
+          {sellerPhone && (
+            <div>
+              <dt className="text-green-900/70">Seller’s contact number</dt>
+              <dd className="font-semibold">{sellerPhone}</dd>
+            </div>
+          )}
           <div>
             <dt className="text-green-900/70">How you get it</dt>
             <dd className="font-semibold">{methodLabel(o.delivery_method, o.courier)}</dd>

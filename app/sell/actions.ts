@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/auth/server";
 import { checkArea, tidyPostcode } from "@/lib/postcode";
 import { business } from "@/lib/business";
+import { tidyPhone } from "@/lib/contact";
+import { notifyAdminNewSeller } from "@/lib/email/notify";
 
 export type ShopState = { error?: string };
 export type AddressState = { error?: string; message?: string };
@@ -29,12 +31,14 @@ export async function createShop(_prev: ShopState, formData: FormData): Promise<
   const line1 = text(formData, "address_line1");
   const line2 = text(formData, "address_line2");
   const pc = tidyPostcode(text(formData, "postcode"));
+  const phone = tidyPhone(text(formData, "phone"));
 
   if (name.length < 3 || name.length > 60) return { error: "Your shop name needs to be 3 to 60 characters." };
   if (description.length > 500) return { error: "Please keep the description under 500 characters." };
   if (line1.length < 3 || line1.length > 100) return { error: "Please enter your house number and street." };
   if (line2.length > 100) return { error: "Address line 2 is too long." };
   if (!pc) return { error: "Please enter a valid postcode." };
+  if (!phone) return { error: "Please enter a phone number buyers can reach you on." };
   if (!formData.get("confirm_food")) {
     return { error: "Please confirm your food business registration to open your shop." };
   }
@@ -79,6 +83,10 @@ export async function createShop(_prev: ShopState, formData: FormData): Promise<
     if (error.code === "23505") return { error: "You already have a shop." };
     return { error: "Something went wrong setting up your shop. Please try again." };
   }
+
+  // Save the contact number (buyers see it only on their own paid orders)
+  await supabase.rpc("set_shop_phone", { p_phone: phone });
+  await notifyAdminNewSeller(data.claims.sub);
 
   // Keep a record of when the seller terms were accepted, and which version
   await supabase.auth.updateUser({

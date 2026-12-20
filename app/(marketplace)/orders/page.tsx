@@ -50,6 +50,10 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
     .order("created_at", { ascending: false });
   const orders = (data ?? []) as unknown as OrderRow[];
 
+  // The seller's number, only for paid orders that are still live (the database decides)
+  const { data: contacts } = orders.length > 0 ? await supabase.rpc("order_seller_contacts", { p_orders: orders.map((o) => o.id) }) : { data: [] };
+  const phoneByOrder = new Map<string, string>(((contacts ?? []) as { order_id: string; phone: string }[]).map((c) => [c.order_id, c.phone]));
+
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
       <h1 className="text-3xl font-extrabold text-green-900">My orders</h1>
@@ -84,7 +88,7 @@ async function OrdersContent({ searchParams }: { searchParams: SearchParams }) {
       ) : (
         <div className="mt-6 space-y-5">
           {orders.map((o) => (
-            <OrderCard key={o.id} order={o} role="buyer" />
+            <OrderCard key={o.id} order={o} role="buyer" sellerPhone={phoneByOrder.get(o.id) ?? null} />
           ))}
         </div>
       )}

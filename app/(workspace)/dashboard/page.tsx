@@ -76,6 +76,7 @@ async function OverviewContent() {
   if (!shop) redirect("/account");
 
   const payouts = await loadPayouts(supabase, shop.id);
+  const { data: contact } = await supabase.from("shop_contact").select("phone").eq("shop_id", shop.id).maybeSingle();
 
   const { data: orderData } = await supabase
     .from("orders")
@@ -107,6 +108,7 @@ async function OverviewContent() {
   const doneCount = steps.filter((s) => s.done).length;
   const attention: { text: string; href: string }[] = [];
   if (!payouts?.payouts_enabled) attention.push({ text: "Buyers can’t check out with your shop until you set up payouts.", href: "/dashboard/payments" });
+  if (!contact?.phone) attention.push({ text: "Add a contact number so buyers can reach you about their orders.", href: "/dashboard/settings" });
   if (money.failedPayouts > 0) attention.push({ text: `${money.failedPayouts} payout${money.failedPayouts === 1 ? "" : "s"} didn’t go through. Retry from Payments.`, href: "/dashboard/payments" });
   rejected.forEach((l) => attention.push({ text: `“${l.title}” wasn’t approved${l.review_note ? `: ${l.review_note}` : "."}`, href: `/dashboard/listings/${l.id}` }));
 

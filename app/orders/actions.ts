@@ -6,6 +6,7 @@ import { createClient } from "@/lib/auth/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { refundOrder, startCheckout, transferToSeller, type PaidOrder } from "@/lib/payments";
 import { stripeConfigured } from "@/lib/stripe";
+import { notifyOrderStatus } from "@/lib/email/notify";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -43,6 +44,7 @@ export async function setOrderStatus(formData: FormData): Promise<void> {
   }
 
   const order = updated as PaidOrder & { status: string };
+  await notifyOrderStatus(id, status, userId); // before any refund, so the order still shows as paid
   if (order.payment_status === "paid" && stripeConfigured()) {
     if (status === "cancelled") await refundOrder(admin, order);
     if (status === "completed") await transferToSeller(admin, order);

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/auth/server";
 import { categories, meatTypes } from "@/lib/shop";
 import { ALLERGENS, UNITS, buildAllergenText } from "@/lib/listing";
+import { notifyAdminListing } from "@/lib/email/notify";
 
 export type ListingState = { error?: string; message?: string; id?: string };
 export type PhotoResult = { error?: string };
@@ -111,6 +112,7 @@ export async function createListing(_prev: ListingState, formData: FormData): Pr
 
   if (error || !row) return { error: "We couldn’t save your listing. Please try again." };
 
+  await notifyAdminListing(row.id);
   revalidatePath("/dashboard");
   return { id: row.id };
 }

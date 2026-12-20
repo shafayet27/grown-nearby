@@ -44,6 +44,7 @@ export default function SellerWizard() {
     if (s === 1) {
       if (!BIRMINGHAM.test(norm(str("postcode")))) return "Please enter a Birmingham postcode, for example B14 7AA.";
       if (str("address_line1").length < 3) return "Please enter your house number and street.";
+      if (str("phone").replace(/[^\d]/g, "").length < 10) return "Please enter a phone number buyers can reach you on.";
     }
     if (s === 2) {
       if (!collection && !delivery && !courier) return "Choose at least one way for buyers to get your food.";
@@ -70,6 +71,7 @@ export default function SellerWizard() {
     const addr = [s("address_line1"), s("address_line2"), "Birmingham"].filter(Boolean).join(", ");
     rows.push(["Public area", `Birmingham ${pcPretty.split(" ")[0]}`]);
     rows.push(["Private address", `${addr}, ${pcPretty}`]);
+    rows.push(["Contact number", s("phone")]);
     if (fd.get("collection")) rows.push(["Collection", s("collection_notes") || "Free"]);
     if (fd.get("delivery")) {
       rows.push(["Delivered by you", `${money("delivery_fee")}${s("delivery_notes") ? ` · ${s("delivery_notes")}` : ""}`]);
@@ -165,6 +167,11 @@ export default function SellerWizard() {
             <label htmlFor="postcode" className={label}>Postcode</label>
             <input id="postcode" name="postcode" autoComplete="postal-code" className={field} placeholder="B14 7AA" />
           </div>
+        </div>
+        <div className="sm:max-w-xs">
+          <label htmlFor="phone" className={label}>Contact number</label>
+          <input id="phone" name="phone" type="tel" maxLength={20} autoComplete="tel" className={field} placeholder="07123 456789" />
+          <p className="mt-1 text-sm text-green-900/70">Buyers see this only on their order, once they’ve paid.</p>
         </div>
       </div>
 

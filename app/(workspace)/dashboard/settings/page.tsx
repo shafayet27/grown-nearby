@@ -7,6 +7,7 @@ import { getSeller } from "@/lib/seller";
 import type { DeliveryOption } from "@/lib/shop";
 import ShopProfileForm from "@/components/ShopProfileForm";
 import AddressForm from "@/components/AddressForm";
+import ContactForm from "@/components/ContactForm";
 import DeliveryForm from "@/components/DeliveryForm";
 
 export const metadata: Metadata = { title: "Settings – Grown Nearby" };
@@ -43,6 +44,8 @@ async function SettingsContent() {
     .eq("shop_id", shop.id);
   const { data: priv } = await supabase.from("shop_private").select("address,postcode").eq("shop_id", shop.id).maybeSingle();
 
+  const { data: contact } = await supabase.from("shop_contact").select("phone").eq("shop_id", shop.id).maybeSingle();
+
   const card = "rounded-2xl border border-green-100 p-5";
 
   return (
@@ -60,6 +63,12 @@ async function SettingsContent() {
           <h2 className="text-lg font-bold">Delivery and collection</h2>
           <p className="text-sm text-green-900/70">Choose how buyers get their food, and what you charge for delivery.</p>
           <DeliveryForm options={(options ?? []) as DeliveryOption[]} />
+        </section>
+
+        <section className={card}>
+          <h2 className="text-lg font-bold">Contact number</h2>
+          <p className="text-sm text-green-900/70">Buyers see this on their order once they’ve paid, so they can reach you about collection or delivery. It isn’t shown on your shop page.</p>
+          <ContactForm phone={contact?.phone ?? ""} />
         </section>
 
         {priv && (

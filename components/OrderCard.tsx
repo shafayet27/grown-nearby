@@ -3,6 +3,7 @@ import { pounds } from "@/lib/shop";
 import { formatDate, methodLabel, readyLabel, statusInfo, type OrderRow } from "@/lib/orders";
 import { payNow, retryPayout } from "@/app/orders/actions";
 import StatusButton from "./StatusButton";
+import { telHref } from "@/lib/contact";
 
 function paymentLabel(o: OrderRow) {
   if (o.payment_status === "refunded") return "Refunded";
@@ -10,7 +11,7 @@ function paymentLabel(o: OrderRow) {
   return o.status === "cancelled" ? "Cancelled" : "Awaiting payment";
 }
 
-export default function OrderCard({ order: o, role }: { order: OrderRow; role: "buyer" | "seller" }) {
+export default function OrderCard({ order: o, role, sellerPhone }: { order: OrderRow; role: "buyer" | "seller"; sellerPhone?: string | null }) {
   const chip = statusInfo(o.status, o.delivery_method);
   const paid = o.payment_status === "paid";
   const open = o.status === "placed" || o.status === "confirmed" || o.status === "ready";
@@ -30,7 +31,12 @@ export default function OrderCard({ order: o, role }: { order: OrderRow; role: "
 
       <div className="space-y-3 px-4 py-3 text-sm">
         {role === "buyer" ? (
-          <p>From <strong>{o.shops.name}</strong> (Birmingham {o.shops.area})</p>
+          <div>
+            <p>From <strong>{o.shops.name}</strong> (Birmingham {o.shops.area})</p>
+            {sellerPhone && (
+              <p className="mt-1">Contact the seller: <a href={telHref(sellerPhone)} className="font-semibold underline">{sellerPhone}</a></p>
+            )}
+          </div>
         ) : (
           <div className="rounded-xl bg-green-50 p-3">
             <p><strong>{o.buyer_name}</strong> · <a href={`tel:${o.buyer_phone.replace(/[^\d+]/g, "")}`} className="underline">{o.buyer_phone}</a></p>
