@@ -66,7 +66,15 @@ export function privacyDoc(b: Business): LegalDoc {
         id: "keeping",
         title: "How long we keep it",
         body: [
-          "We keep order and financial records for six years, because tax rules require it. We keep account information while your account is open. You can delete your account yourself from your account page; sellers send a removal request from their shop settings, which we complete within one month. We then delete or anonymise what we do not need to keep, and we keep what the law requires. Information we pass to sellers is theirs to look after under our Seller terms.",
+          "We keep account information while your account is open. You can delete your account yourself from your account page; sellers send a removal request from their shop settings, which we complete within one month. We then delete or anonymise what we do not need to keep.",
+          "We keep the following for seven years, for tax, legal reporting and dealing with disputes:",
+          {
+            list: [
+              "Order and payment records, including the buyer’s name, phone number, delivery address and note. If you delete your account, we remove these contact details from your past purchases straight away.",
+              "For sellers who have left: the shop name, the seller’s name and address, and the removal request with the contact details given in it.",
+            ],
+          },
+          "The seven years run from the date of the order, the date the account was closed or the date a request was decided. We clear expired personal details at least once a year. Copies can remain in backups for a short time after deletion. Information we pass to sellers is theirs to look after under our Seller terms.",
         ],
       },
       {

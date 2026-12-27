@@ -250,3 +250,17 @@ export async function declineRemoval(_prev: ModerationState, formData: FormData)
   revalidatePath("/");
   return { message: "Declined." };
 }
+
+// ---------- Records past the seven year limit ----------
+
+export async function clearExpiredRecords(_prev: ModerationState, formData: FormData): Promise<ModerationState> {
+  if (!(await requireAdmin())) return { error: "You don’t have access to this." };
+  if (!formData.get("confirm")) return { error: "Please tick the box first." };
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_clear_expired_records");
+  if (error) return { error: "We couldn’t clear the records. Please try again." };
+
+  revalidatePath("/admin/settings");
+  return { message: "Expired records cleared." };
+}

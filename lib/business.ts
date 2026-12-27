@@ -7,7 +7,7 @@ export const business = {
   email: "[YOUR SUPPORT EMAIL ADDRESS]",
   hostingRegion: "[WHERE YOUR SUPABASE DATABASE IS HOSTED, for example London]",
   lastUpdated: "20 December 2026",
-  version: "2026-12-20", // saved with each sign-up, so we know which terms were accepted
+  version: "2026-12-27", // saved with each sign-up, so we know which terms were accepted
 };
 
 export type Business = typeof business;
