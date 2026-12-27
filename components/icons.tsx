@@ -17,8 +17,8 @@ export const SearchIcon = () => (
   </svg>
 );
 
-export const HeartIcon = () => (
-  <svg {...base}>
+export const HeartIcon = ({ filled = false }: { filled?: boolean }) => (
+  <svg {...base} fill={filled ? "currentColor" : "none"}>
     <path d="M12 21s-7-4.6-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.4-9.5 9-9.5 9z" />
   </svg>
 );

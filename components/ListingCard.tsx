@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { deliveryLabels, pounds } from "@/lib/shop";
 import PhotoPlaceholder from "./PhotoPlaceholder";
-import { HeartIcon } from "./icons";
+import HeartButton from "./HeartButton";
 
 export type CardListing = {
   id: string;
@@ -44,13 +44,7 @@ export default function ListingCard({ l }: { l: CardListing }) {
         </p>
         {labels.length > 0 && <p className="text-xs font-semibold text-green-700">{labels.join(" · ")}</p>}
       </Link>
-      <button
-        type="button"
-        aria-label="Save to favourites (coming soon)"
-        className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-white/95 text-green-900 shadow hover:scale-105"
-      >
-        <HeartIcon />
-      </button>
+      <HeartButton listingId={l.id} />
     </div>
   );
 }

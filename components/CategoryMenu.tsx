@@ -23,7 +23,11 @@ export default function CategoryMenu() {
     document.addEventListener("mousedown", onDown);
     document.addEventListener("touchstart", onDown);
     document.addEventListener("keydown", onKey);
+    // Stop the page behind the menu from scrolling while the menu is open
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     return () => {
+      document.body.style.overflow = previous;
       document.removeEventListener("mousedown", onDown);
       document.removeEventListener("touchstart", onDown);
       document.removeEventListener("keydown", onKey);
@@ -48,9 +52,11 @@ export default function CategoryMenu() {
       </button>
 
       {open && (
+        <>
+        <div aria-hidden="true" className="absolute inset-x-0 top-full z-20 h-[100dvh] bg-black/30" />
         <div
           id="category-menu"
-          className="absolute inset-x-0 top-full z-30 max-h-[75vh] overflow-y-auto border-t border-green-100 bg-white shadow-xl"
+          className="absolute inset-x-0 top-full z-30 max-h-[calc(100dvh-8rem)] touch-pan-y overflow-y-auto overscroll-contain border-t border-green-100 bg-white shadow-xl"
         >
           <nav aria-label="All categories" className="px-4 py-1">
             {/* Our main categories sit at the top as plain links, with no dropdown */}
@@ -106,6 +112,7 @@ export default function CategoryMenu() {
             </Link>
           </nav>
         </div>
+        </>
       )}
     </div>
   );

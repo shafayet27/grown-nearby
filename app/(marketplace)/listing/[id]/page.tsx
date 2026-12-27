@@ -12,6 +12,7 @@ import {
 } from "@/lib/shop";
 import Gallery from "@/components/Gallery";
 import AddToBasket from "@/components/AddToBasket";
+import HeartButton from "@/components/HeartButton";
 import ListingCard, { type CardListing } from "@/components/ListingCard";
 
 type Listing = {
@@ -158,6 +159,7 @@ async function ListingContent({ params }: { params: Params }) {
           </div>
 
           <AddToBasket listingId={l.id} />
+          <HeartButton listingId={l.id} variant="full" />
           <p className="text-xs text-green-900/70">
             Sold by an independent food business, who is responsible for this food and its delivery.{" "}
             <Link href="/terms" className="underline">How Grown Nearby works</Link>

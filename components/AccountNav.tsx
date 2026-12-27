@@ -26,7 +26,7 @@ export function AccountLinks({ signedIn, seller = false }: { signedIn: boolean; 
       ) : (
         <Link href="/login" className={`${textLink} md:block`}>Sign in</Link>
       )}
-      <Link href="/coming-soon" aria-label="Favourites" className={iconLink}>
+      <Link href="/favourites" aria-label="Favourites" className={iconLink}>
         <HeartIcon />
       </Link>
       <Link
