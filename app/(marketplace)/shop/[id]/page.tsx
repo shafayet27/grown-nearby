@@ -29,6 +29,7 @@ type Shop = {
   description: string | null;
   area: string;
   suspended_at: string | null;
+  paused_at: string | null;
   delivery_options: DeliveryOption[];
 };
 
@@ -38,16 +39,16 @@ async function ShopContent({ params }: { params: Params }) {
 
   const { data } = await supabase
     .from("shops")
-    .select("id,name,description,area,suspended_at,delivery_options(id,method,fee_pence,courier,notes)")
+    .select("id,name,description,area,suspended_at,paused_at,delivery_options(id,method,fee_pence,courier,notes)")
     .eq("id", id)
     .maybeSingle();
   if (!data) notFound();
   const shop = data as unknown as Shop;
 
-  if (shop.suspended_at) {
+  if (shop.suspended_at || shop.paused_at) {
     return (
       <main className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <h1 className="text-2xl font-extrabold text-green-900">This shop isn’t available right now</h1>
+        <h1 className="text-2xl font-extrabold text-green-900">{shop.suspended_at ? "This shop isn’t available right now" : "This shop is taking a break"}</h1>
         <p className="mt-2 text-green-900/80">Have a look at what other sellers near you have to offer.</p>
         <Link href="/" className="mt-6 inline-block rounded-full bg-green-700 px-6 py-3 font-semibold text-white hover:bg-green-800">Browse listings</Link>
       </main>

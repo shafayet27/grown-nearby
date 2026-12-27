@@ -9,6 +9,7 @@ import { pounds } from "@/lib/shop";
 import { reinstateShop, suspendShop } from "@/app/admin/actions";
 import ModerationForm from "@/components/ModerationForm";
 import RemovalActions from "@/components/RemovalActions";
+import PauseShopButton from "@/components/PauseShopButton";
 import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Sellers – Admin – Grown Nearby" };
@@ -23,7 +24,7 @@ export default function AdminSellersPage() {
   );
 }
 
-type Shop = { id: string; owner_id: string | null; name: string; area: string; created_at: string; suspended_at: string | null; closed_at: string | null };
+type Shop = { id: string; owner_id: string | null; name: string; area: string; created_at: string; suspended_at: string | null; closed_at: string | null; paused_at: string | null; paused_by: string | null };
 type Moderation = { shop_id: string; reason: string };
 type Removal = { id: string; shop_id: string; full_name: string; role: string; shop_name: string; address: string; email: string; phone: string; reason: string | null; created_at: string };
 type ListingRow = { shop_id: string; status: string; active: boolean };
@@ -37,7 +38,7 @@ async function SellersContent() {
 
   const { data: shopData } = await supabase
     .from("shops")
-    .select("id,owner_id,name,area,created_at,suspended_at,closed_at")
+    .select("id,owner_id,name,area,created_at,suspended_at,closed_at,paused_at,paused_by")
     .order("created_at", { ascending: false })
     .limit(100);
   const shops = (shopData ?? []) as Shop[];
@@ -170,17 +171,28 @@ async function SellersContent() {
                         <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">Suspended</span>
                         {reasons.get(s.id) && <span className="mt-1 block max-w-[14rem] break-words text-xs text-green-900/70">{reasons.get(s.id)}</span>}
                       </>
+                    ) : s.paused_at ? (
+                      <>
+                        <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-900">Paused</span>
+                        <span className="mt-1 block text-xs text-green-900/70">by {s.paused_by === "team" ? "your team" : "the seller"}</span>
+                      </>
                     ) : (
                       <span className="rounded-full bg-green-100 px-2.5 py-0.5 text-xs font-semibold text-green-800">Active</span>
                     )}
                   </td>
                   <td className="px-3 py-3">
-                    {s.owner_id && !s.closed_at && !leaving.has(s.id) &&
-                      (s.suspended_at ? (
-                        <ModerationForm action={reinstateShop} id={s.id} label="Reinstate" />
-                      ) : (
-                        <ModerationForm action={suspendShop} id={s.id} label="Suspend" reasonLabel="Reason (the seller is told this)" danger />
-                      ))}
+                    {s.owner_id && !s.closed_at && !leaving.has(s.id) && (
+                      <div className="flex flex-col items-start gap-2">
+                        {s.suspended_at ? (
+                          <ModerationForm action={reinstateShop} id={s.id} label="Reinstate" />
+                        ) : (
+                          <>
+                            <PauseShopButton shopId={s.id} paused={Boolean(s.paused_at)} />
+                            <ModerationForm action={suspendShop} id={s.id} label="Suspend" reasonLabel="Reason (the seller is told this)" danger />
+                          </>
+                        )}
+                      </div>
+                    )}
                   </td>
                 </tr>
               );
