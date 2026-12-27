@@ -5,17 +5,14 @@ import { connection } from "next/server";
 import { getAdmin } from "@/lib/admin";
 import { formatDate, statusInfo, withinLastDays } from "@/lib/orders";
 import { pounds } from "@/lib/shop";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Admin – Grown Nearby" };
 
 export default function AdminOverviewPage() {
   return (
     <Suspense
-      fallback={
-        <main className="px-4 py-10">
-          <p className="text-green-900/70">Loading…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <OverviewContent />
     </Suspense>

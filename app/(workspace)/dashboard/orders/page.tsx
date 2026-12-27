@@ -5,17 +5,14 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { ORDER_SELECT, type OrderRow } from "@/lib/orders";
 import OrderCard from "@/components/OrderCard";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Shop orders – Grown Nearby" };
 
 export default function ShopOrdersPage() {
   return (
     <Suspense
-      fallback={
-        <main className="mx-auto max-w-3xl px-4 py-10">
-          <p className="text-green-900/70">Loading orders…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <ShopOrdersContent />
     </Suspense>

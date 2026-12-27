@@ -4,17 +4,14 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import SellerWizard from "@/components/SellerWizard";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Open your shop – Grown Nearby" };
 
 export default function SetupPage() {
   return (
     <Suspense
-      fallback={
-        <main className="mx-auto max-w-2xl px-4 py-10">
-          <p className="text-green-900/70">Loading…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <SetupContent />
     </Suspense>

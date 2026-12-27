@@ -8,6 +8,7 @@ import { statusChip } from "@/lib/listing";
 import ListingForm, { type ListingDefaults } from "@/components/ListingForm";
 import PhotoManager from "@/components/PhotoManager";
 import ListingActions from "@/components/ListingActions";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Edit listing – Grown Nearby" };
 
@@ -17,11 +18,7 @@ type SearchParams = Promise<{ new?: string; photoproblem?: string }>;
 export default function EditListingPage({ params, searchParams }: { params: Params; searchParams: SearchParams }) {
   return (
     <Suspense
-      fallback={
-        <main className="mx-auto max-w-2xl px-4 py-10">
-          <p className="text-green-900/70">Loading…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <EditContent params={params} searchParams={searchParams} />
     </Suspense>

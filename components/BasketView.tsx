@@ -7,6 +7,7 @@ import PhotoPlaceholder from "./PhotoPlaceholder";
 import { removeFromBasket, setQuantity } from "@/lib/basket";
 import { useBasketRows } from "@/lib/useBasketRows";
 import type { BasketRow } from "@/app/basket/actions";
+import PageSkeleton from "@/components/PageSkeleton";
 
 const stepBtn =
   "grid h-9 w-9 place-items-center rounded-full border-2 border-green-700 text-lg font-semibold text-green-700 hover:bg-green-50 disabled:opacity-40";
@@ -25,7 +26,7 @@ export default function BasketView() {
       </div>
     );
   }
-  if (loading) return <p className="text-green-900/70">Loading your basket…</p>;
+  if (loading) return <PageSkeleton variant="block" />;
 
   const byId = new Map(rows.map((r) => [r.id, r]));
   const missing = items.filter((i) => !byId.has(i.id));

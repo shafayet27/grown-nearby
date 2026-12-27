@@ -7,17 +7,14 @@ import { getSeller, loadPayouts } from "@/lib/seller";
 import { summarise } from "@/lib/earnings";
 import { formatDate, statusInfo } from "@/lib/orders";
 import { pounds } from "@/lib/shop";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Shop manager – Grown Nearby" };
 
 export default function DashboardPage() {
   return (
     <Suspense
-      fallback={
-        <main className="mx-auto max-w-5xl px-4 py-10">
-          <p className="text-green-900/70">Loading…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <OverviewContent />
     </Suspense>

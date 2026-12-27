@@ -3,17 +3,14 @@ import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
 import { CARD_SELECT, categories, mainCategories, meatTypes } from "@/lib/shop";
 import ListingCard, { type CardListing } from "@/components/ListingCard";
+import PageSkeleton from "@/components/PageSkeleton";
 
 type SearchParams = Promise<{ q?: string; cat?: string; sub?: string; main?: string; organic?: string }>;
 
 export default function Home({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Suspense
-      fallback={
-        <main className="mx-auto max-w-7xl px-4 py-10">
-          <p className="text-green-900/70">Loading…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="grid" />}
     >
       <HomeContent searchParams={searchParams} />
     </Suspense>

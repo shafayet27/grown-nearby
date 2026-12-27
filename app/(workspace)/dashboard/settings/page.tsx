@@ -9,17 +9,14 @@ import ShopProfileForm from "@/components/ShopProfileForm";
 import AddressForm from "@/components/AddressForm";
 import ContactForm from "@/components/ContactForm";
 import DeliveryForm from "@/components/DeliveryForm";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Settings – Grown Nearby" };
 
 export default function SettingsPage() {
   return (
     <Suspense
-      fallback={
-        <main className="px-4 py-10">
-          <p className="text-green-900/70">Loading settings…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <SettingsContent />
     </Suspense>

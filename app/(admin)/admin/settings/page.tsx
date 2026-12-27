@@ -4,17 +4,14 @@ import { connection } from "next/server";
 import { getAdmin } from "@/lib/admin";
 import { stripeTestMode } from "@/lib/stripe";
 import CommissionForm from "@/components/CommissionForm";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Settings – Admin – Grown Nearby" };
 
 export default function AdminSettingsPage() {
   return (
     <Suspense
-      fallback={
-        <main className="px-4 py-10">
-          <p className="text-green-900/70">Loading…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <SettingsContent />
     </Suspense>

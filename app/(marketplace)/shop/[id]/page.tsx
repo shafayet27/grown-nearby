@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { supabase } from "@/lib/supabase";
 import { CARD_SELECT, describeOption, type DeliveryOption } from "@/lib/shop";
 import ListingCard, { type CardListing } from "@/components/ListingCard";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Shop – Grown Nearby" };
 
@@ -15,11 +16,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export default function ShopPage({ params }: { params: Params }) {
   return (
     <Suspense
-      fallback={
-        <main className="mx-auto max-w-7xl px-4 py-10">
-          <p className="text-green-900/70">Loading shop…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="grid" />}
     >
       <ShopContent params={params} />
     </Suspense>

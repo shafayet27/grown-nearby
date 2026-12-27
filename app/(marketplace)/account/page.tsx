@@ -7,6 +7,7 @@ import { getSeller } from "@/lib/seller";
 import { ORDER_SELECT, formatDate, statusInfo, type OrderRow } from "@/lib/orders";
 import { pounds } from "@/lib/shop";
 import ProfileNameForm from "@/components/ProfileNameForm";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "My account – Grown Nearby" };
 
@@ -15,11 +16,7 @@ type SearchParams = Promise<{ welcome?: string }>;
 export default function AccountPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Suspense
-      fallback={
-        <main className="mx-auto max-w-5xl px-4 py-10">
-          <p className="text-green-900/70">Loading…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <AccountContent searchParams={searchParams} />
     </Suspense>

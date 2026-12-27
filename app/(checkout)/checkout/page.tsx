@@ -5,17 +5,14 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import CheckoutForm from "@/components/CheckoutForm";
 import { stripeTestMode } from "@/lib/stripe";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Checkout – Grown Nearby" };
 
 export default function CheckoutPage() {
   return (
     <Suspense
-      fallback={
-        <main className="mx-auto max-w-3xl px-4 py-10">
-          <p className="text-green-900/70">Loading…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <CheckoutContent />
     </Suspense>

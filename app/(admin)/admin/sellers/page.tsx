@@ -8,17 +8,14 @@ import { formatDate } from "@/lib/orders";
 import { pounds } from "@/lib/shop";
 import { reinstateShop, suspendShop } from "@/app/admin/actions";
 import ModerationForm from "@/components/ModerationForm";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Sellers – Admin – Grown Nearby" };
 
 export default function AdminSellersPage() {
   return (
     <Suspense
-      fallback={
-        <main className="px-4 py-10">
-          <p className="text-green-900/70">Loading sellers…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <SellersContent />
     </Suspense>

@@ -6,6 +6,7 @@ import { getSeller } from "@/lib/seller";
 import { statusChip } from "@/lib/listing";
 import { pounds } from "@/lib/shop";
 import PhotoPlaceholder from "@/components/PhotoPlaceholder";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Listings – Grown Nearby" };
 
@@ -14,11 +15,7 @@ type SearchParams = Promise<{ view?: string }>;
 export default function ListingsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Suspense
-      fallback={
-        <main className="px-4 py-10">
-          <p className="text-green-900/70">Loading listings…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <ListingsContent searchParams={searchParams} />
     </Suspense>

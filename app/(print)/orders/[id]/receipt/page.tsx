@@ -8,6 +8,7 @@ import { business } from "@/lib/business";
 import { formatDate, methodLabel } from "@/lib/orders";
 import { pounds } from "@/lib/shop";
 import PrintButton from "@/components/PrintButton";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Receipt – Grown Nearby", robots: { index: false, follow: false } };
 
@@ -18,11 +19,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export default function ReceiptPage({ params }: { params: Params }) {
   return (
     <Suspense
-      fallback={
-        <main className="mx-auto max-w-3xl px-4 py-10">
-          <p className="text-green-900/70">Loading your receipt…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <ReceiptContent params={params} />
     </Suspense>

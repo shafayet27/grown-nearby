@@ -7,6 +7,7 @@ import { fetchOrders, londonStamp, orderStatus, parseParams, payoutStatus, range
 import { pounds } from "@/lib/shop";
 import PrintButton from "@/components/PrintButton";
 import ReportControls from "@/components/ReportControls";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Reports – Grown Nearby" };
 
@@ -15,11 +16,7 @@ type SearchParams = Promise<{ period?: string; date?: string }>;
 export default function ReportsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Suspense
-      fallback={
-        <main className="px-4 py-10">
-          <p className="text-green-900/70">Loading reports…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <ReportsContent searchParams={searchParams} />
     </Suspense>

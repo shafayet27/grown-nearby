@@ -7,6 +7,7 @@ import { formatDate, statusInfo } from "@/lib/orders";
 import { pounds } from "@/lib/shop";
 import { adminCompleteOrder, adminRetryPayout, adminRetryRefund } from "@/app/admin/actions";
 import ModerationForm from "@/components/ModerationForm";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Orders – Admin – Grown Nearby" };
 
@@ -15,11 +16,7 @@ type SearchParams = Promise<{ view?: string }>;
 export default function AdminOrdersPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Suspense
-      fallback={
-        <main className="px-4 py-10">
-          <p className="text-green-900/70">Loading orders…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <OrdersContent searchParams={searchParams} />
     </Suspense>

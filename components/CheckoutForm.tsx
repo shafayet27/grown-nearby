@@ -6,6 +6,7 @@ import { pounds, availableOptions, describeOption, type DeliveryOption } from "@
 import { useBasketRows } from "@/lib/useBasketRows";
 import { placeOrders } from "@/app/checkout/actions";
 import type { BasketRow } from "@/app/basket/actions";
+import PageSkeleton from "@/components/PageSkeleton";
 
 const field =
   "w-full rounded-xl border-2 border-green-200 bg-white px-4 py-3 text-base focus:border-green-600 focus:outline-none";
@@ -28,7 +29,7 @@ export default function CheckoutForm({ defaultName, testMode }: { defaultName: s
       </div>
     );
   }
-  if (loading) return <p className="text-green-900/70">Loading your basket…</p>;
+  if (loading) return <PageSkeleton variant="block" />;
 
   const byId = new Map(rows.map((r) => [r.id, r]));
   if (items.some((i) => !byId.has(i.id))) {

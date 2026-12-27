@@ -6,6 +6,7 @@ import { createClient } from "@/lib/auth/server";
 import { ORDER_SELECT, type OrderRow } from "@/lib/orders";
 import OrderCard from "@/components/OrderCard";
 import ClearBasket from "@/components/ClearBasket";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "My orders – Grown Nearby" };
 
@@ -14,11 +15,7 @@ type SearchParams = Promise<{ placed?: string; payment?: string }>;
 export default function OrdersPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Suspense
-      fallback={
-        <main className="mx-auto max-w-3xl px-4 py-10">
-          <p className="text-green-900/70">Loading your orders…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <OrdersContent searchParams={searchParams} />
     </Suspense>

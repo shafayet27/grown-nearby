@@ -4,17 +4,14 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import ListingForm from "@/components/ListingForm";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Add a listing – Grown Nearby" };
 
 export default function NewListingPage() {
   return (
     <Suspense
-      fallback={
-        <main className="mx-auto max-w-2xl px-4 py-10">
-          <p className="text-green-900/70">Loading…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <NewListingContent />
     </Suspense>

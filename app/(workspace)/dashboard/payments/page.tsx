@@ -9,6 +9,7 @@ import { pounds } from "@/lib/shop";
 import { stripeTestMode } from "@/lib/stripe";
 import { openStripeDashboard, startPayoutSetup } from "@/app/dashboard/payouts/actions";
 import { retryPayout } from "@/app/orders/actions";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Payments – Grown Nearby" };
 
@@ -17,11 +18,7 @@ type SearchParams = Promise<{ payouts?: string; detail?: string }>;
 export default function PaymentsPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Suspense
-      fallback={
-        <main className="px-4 py-10">
-          <p className="text-green-900/70">Loading payments…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <PaymentsContent searchParams={searchParams} />
     </Suspense>

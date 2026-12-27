@@ -14,6 +14,7 @@ import Gallery from "@/components/Gallery";
 import AddToBasket from "@/components/AddToBasket";
 import HeartButton from "@/components/HeartButton";
 import ListingCard, { type CardListing } from "@/components/ListingCard";
+import PageSkeleton from "@/components/PageSkeleton";
 
 type Listing = {
   id: string;
@@ -40,11 +41,7 @@ type Params = Promise<{ id: string }>;
 export default function ListingPage({ params }: { params: Params }) {
   return (
     <Suspense
-      fallback={
-        <main className="mx-auto max-w-7xl px-4 py-10">
-          <p className="text-green-900/70">Loading…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <ListingContent params={params} />
     </Suspense>

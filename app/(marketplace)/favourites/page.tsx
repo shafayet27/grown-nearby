@@ -5,17 +5,14 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import { CARD_SELECT } from "@/lib/shop";
 import ListingCard, { type CardListing } from "@/components/ListingCard";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "My favourites – Grown Nearby" };
 
 export default function FavouritesPage() {
   return (
     <Suspense
-      fallback={
-        <main className="mx-auto max-w-7xl px-4 py-10">
-          <p className="text-green-900/70">Loading your favourites…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="grid" />}
     >
       <FavouritesContent />
     </Suspense>

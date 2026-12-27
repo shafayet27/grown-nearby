@@ -7,17 +7,14 @@ import { formatDate } from "@/lib/orders";
 import ReviewForm, { type PendingListing } from "@/components/ReviewForm";
 import ModerationForm from "@/components/ModerationForm";
 import { removeListing, restoreListing } from "@/app/admin/actions";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Listings – Admin – Grown Nearby" };
 
 export default function AdminListingsPage() {
   return (
     <Suspense
-      fallback={
-        <main className="px-4 py-10">
-          <p className="text-green-900/70">Loading…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <ListingsContent />
     </Suspense>

@@ -4,17 +4,14 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/auth/server";
 import ResetPasswordForm from "@/components/ResetPasswordForm";
+import PageSkeleton from "@/components/PageSkeleton";
 
 export const metadata: Metadata = { title: "Choose a new password – Grown Nearby" };
 
 export default function ResetPasswordPage() {
   return (
     <Suspense
-      fallback={
-        <main className="mx-auto max-w-md px-4 py-16">
-          <p className="text-green-900/70">Loading…</p>
-        </main>
-      }
+      fallback={<PageSkeleton variant="page" />}
     >
       <ResetContent />
     </Suspense>
