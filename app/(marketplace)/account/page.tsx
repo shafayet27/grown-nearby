@@ -7,7 +7,9 @@ import { getSeller } from "@/lib/seller";
 
 export const metadata: Metadata = { title: "My account – Grown Nearby" };
 
-export default function AccountPage() {
+type SearchParams = Promise<{ welcome?: string }>;
+
+export default function AccountPage({ searchParams }: { searchParams: SearchParams }) {
   return (
     <Suspense
       fallback={
@@ -16,13 +18,14 @@ export default function AccountPage() {
         </main>
       }
     >
-      <AccountContent />
+      <AccountContent searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function AccountContent() {
+async function AccountContent({ searchParams }: { searchParams: SearchParams }) {
   await connection();
+  const { welcome } = await searchParams;
   const { userId, email, fullName, shop } = await getSeller();
 
   if (!userId) {
@@ -37,6 +40,11 @@ async function AccountContent() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-8 sm:py-12">
+      {welcome && (
+        <p role="status" className="mb-6 rounded-2xl bg-green-50 p-4 text-green-900">
+          <strong>Your email is confirmed.</strong> Welcome to Grown Nearby. Have a look at what’s on offer near you.
+        </p>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-3xl font-extrabold text-green-900">My account</h1>

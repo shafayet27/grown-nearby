@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { signIn, signUp, type AuthState } from "@/app/auth/actions";
+import { resendConfirmation, signIn, signUp, type AuthState } from "@/app/auth/actions";
+import CheckEmail from "@/components/CheckEmail";
 
 const field =
   "w-full rounded-xl border-2 border-green-200 bg-white px-4 py-3 text-base focus:border-green-600 focus:outline-none";
@@ -31,6 +32,34 @@ export default function AuthForm({ mode }: { mode: Mode }) {
   const linkError = params.get("error") === "link";
   const [state, formAction, pending] = useActionState<AuthState, FormData>(isLogin ? signIn : signUp, {});
   const c = copy[mode];
+  const [showPassword, setShowPassword] = useState(false);
+  const [dismissed, setDismissed] = useState<AuthState | null>(null);
+
+  // After signing up, replace the form with a "check your email" screen
+  if (state.sent === "confirm" && dismissed !== state) {
+    const seller = state.role === "seller";
+    return (
+      <CheckEmail
+        title="Check your email"
+        email={state.email ?? ""}
+        sentWhat="a link to confirm your account"
+        steps={[
+          "Open the email from Grown Nearby.",
+          "Click the button to confirm your email address.",
+          seller ? "We’ll take you straight to setting up your shop." : "You’ll be signed in and ready to order.",
+        ]}
+        resendLabel="Send the email again"
+        resendAction={resendConfirmation}
+        onStartAgain={() => setDismissed(state)}
+        startAgainLabel="Wrong email? Start again"
+      >
+        <p className="mt-2 text-sm text-green-900/80">
+          Already have an account with this email? <Link href="/login" className="font-semibold text-green-700 underline">Sign in</Link> or{" "}
+          <Link href="/forgot-password" className="font-semibold text-green-700 underline">reset your password</Link>.
+        </p>
+      </CheckEmail>
+    );
+  }
 
   return (
     <main className="mx-auto w-full max-w-md px-4 py-10 sm:py-16">
@@ -54,24 +83,35 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             <label htmlFor="name" className="mb-1 block font-semibold">
               {mode === "seller" ? "Your full name" : "Your name"}
             </label>
-            <input id="name" name="name" autoComplete="name" required maxLength={80} className={field} />
+            <input id="name" name="name" autoComplete="name" required maxLength={80} defaultValue={state.name ?? ""} className={field} />
           </div>
         )}
         <div>
           <label htmlFor="email" className="mb-1 block font-semibold">Email</label>
-          <input id="email" name="email" type="email" autoComplete="email" required className={field} />
+          <input id="email" name="email" type="email" autoComplete="email" required defaultValue={state.email ?? ""} aria-invalid={state.code === "credentials" || undefined} className={field} />
         </div>
         <div>
           <label htmlFor="password" className="mb-1 block font-semibold">Password</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            autoComplete={isLogin ? "current-password" : "new-password"}
-            minLength={isLogin ? undefined : 8}
-            required
-            className={field}
-          />
+          <div className="relative">
+            <input
+              id="password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete={isLogin ? "current-password" : "new-password"}
+              minLength={isLogin ? undefined : 8}
+              required
+              aria-invalid={state.code === "credentials" || undefined}
+              className={`${field} pr-20`}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-pressed={showPassword}
+              className="absolute inset-y-0 right-0 px-4 text-sm font-semibold text-green-700 hover:text-green-800"
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </div>
           {!isLogin && <p className="mt-1 text-sm text-green-900/70">At least 8 characters.</p>}
           {isLogin && (
             <p className="mt-1 text-sm">
@@ -88,11 +128,30 @@ export default function AuthForm({ mode }: { mode: Mode }) {
             That link has expired or has already been used. Sign in below, or use “Forgot your password?” to get a new one.
           </p>
         )}
-        {state.error && (
-          <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{state.error}</p>
+        {state.error && state.code === "credentials" && (
+          <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+            <p className="font-semibold">{state.error}</p>
+            <p className="mt-1">
+              Check your details and try again, <Link href="/forgot-password" className="font-semibold underline">reset your password</Link>, or{" "}
+              <Link href="/signup" className="font-semibold underline">create an account</Link>.
+            </p>
+          </div>
         )}
-        {state.message && (
-          <p role="status" className="rounded-xl bg-green-50 p-3 text-sm text-green-900">{state.message}</p>
+        {state.error && state.code === "unconfirmed" && (
+          <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <span className="font-semibold">Please confirm your email first.</span> We sent a link to <strong className="break-all">{state.email}</strong> when you signed up.
+          </p>
+        )}
+        {state.error && state.code !== "credentials" && state.code !== "unconfirmed" && (
+          <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+            <p>{state.error}</p>
+            {!isLogin && state.error.startsWith("There’s already an account") && (
+              <p className="mt-2">
+                <Link href="/login" className="font-semibold underline">Sign in</Link> or{" "}
+                <Link href="/forgot-password" className="font-semibold underline">reset your password</Link>.
+              </p>
+            )}
+          </div>
         )}
 
         {!isLogin && (
@@ -110,6 +169,8 @@ export default function AuthForm({ mode }: { mode: Mode }) {
           {pending ? "Please wait…" : c.button}
         </button>
       </form>
+
+      {isLogin && state.code === "unconfirmed" && state.email && <ResendBox email={state.email} />}
 
       <div className="mt-6 space-y-2 text-center text-sm">
         {mode === "login" && (
@@ -132,5 +193,23 @@ export default function AuthForm({ mode }: { mode: Mode }) {
         )}
       </div>
     </main>
+  );
+}
+
+// "Resend confirmation email" for someone who tried to sign in before confirming
+function ResendBox({ email }: { email: string }) {
+  const [state, formAction, pending] = useActionState<AuthState, FormData>(resendConfirmation, {});
+  return (
+    <form action={formAction} className="mt-4">
+      <input type="hidden" name="email" value={email} />
+      <button
+        disabled={pending}
+        className="w-full rounded-full border-2 border-green-700 px-5 py-3 font-semibold text-green-700 hover:bg-green-50 disabled:opacity-60"
+      >
+        {pending ? "Sending…" : "Send the confirmation email again"}
+      </button>
+      {state.error && <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-sm text-red-800">{state.error}</p>}
+      {state.sent && !state.error && <p role="status" className="mt-3 rounded-xl bg-green-50 p-3 text-sm text-green-900">Sent. Please check your inbox and spam folder.</p>}
+    </form>
   );
 }

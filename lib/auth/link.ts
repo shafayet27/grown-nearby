@@ -55,5 +55,5 @@ export async function handleAuthLink(request: NextRequest, kind: "signup" | "rec
   // Everyone else just confirmed their email: sellers carry on opening their shop
   const { data } = await supabase.auth.getUser();
   const role = (data.user?.user_metadata as { role?: string } | undefined)?.role;
-  return go(role === "seller" ? "/sell/setup" : "/");
+  return go(role === "seller" ? "/sell/setup" : "/account?welcome=1");
 }

@@ -1,14 +1,33 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { requestPasswordReset, type AuthState } from "@/app/auth/actions";
+import CheckEmail from "@/components/CheckEmail";
 
 const field =
   "w-full rounded-xl border-2 border-green-200 bg-white px-4 py-3 text-base focus:border-green-600 focus:outline-none";
 
 export default function ForgotPasswordForm() {
   const [state, formAction, pending] = useActionState<AuthState, FormData>(requestPasswordReset, {});
+  const [dismissed, setDismissed] = useState<AuthState | null>(null);
+
+  if (state.sent && dismissed !== state) {
+    return (
+      <CheckEmail
+        title="Check your email"
+        email={state.email ?? ""}
+        sentWhat="a link to reset your password"
+        steps={["Open the email from Grown Nearby.", "Click the link and choose a new password.", "Sign in with your new password."]}
+        resendLabel="Send the link again"
+        resendAction={requestPasswordReset}
+        onStartAgain={() => setDismissed(state)}
+        startAgainLabel="Use a different email"
+      >
+        <p className="mt-2 text-sm text-green-900/80">If there isn’t an account for that email, nothing will arrive. Check the spelling, or <Link href="/signup" className="font-semibold text-green-700 underline">create an account</Link>.</p>
+      </CheckEmail>
+    );
+  }
 
   return (
     <main className="mx-auto w-full max-w-md px-4 py-10 sm:py-16">
@@ -18,11 +37,10 @@ export default function ForgotPasswordForm() {
       <form action={formAction} className="mt-6 space-y-4">
         <div>
           <label htmlFor="email" className="mb-1 block font-semibold">Email</label>
-          <input id="email" name="email" type="email" autoComplete="email" required className={field} />
+          <input id="email" name="email" type="email" autoComplete="email" required defaultValue={state.email ?? ""} className={field} />
         </div>
 
         {state.error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{state.error}</p>}
-        {state.message && <p role="status" className="rounded-xl bg-green-50 p-3 text-sm text-green-900">{state.message}</p>}
 
         <button
           disabled={pending}

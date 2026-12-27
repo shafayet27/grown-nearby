@@ -5,7 +5,18 @@ import { createClient } from "@/lib/auth/server";
 import { getOrigin } from "@/lib/origin";
 import { business } from "@/lib/business";
 
-export type AuthState = { error?: string; message?: string };
+export type AuthState = {
+  error?: string;
+  message?: string;
+  // Kept so the form can refill itself after an error (the browser clears it otherwise)
+  email?: string;
+  name?: string;
+  // "confirm" or "reset": an email was sent, so show the "check your email" screen
+  sent?: "confirm" | "reset";
+  role?: "buyer" | "seller";
+  // What went wrong, so the screen can offer the right next step
+  code?: "credentials" | "unconfirmed" | "rate";
+};
 
 const emailOk = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) && e.length <= 254;
 
@@ -23,9 +34,10 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   // what really makes someone a seller is having a shop.
   const role = formData.get("role") === "seller" ? "seller" : "buyer";
 
-  if (name.length < 2 || name.length > 80) return { error: "Please enter your name." };
-  if (!emailOk(email)) return { error: "Please enter a valid email address." };
-  if (password.length < 8) return { error: "Your password needs at least 8 characters." };
+  const keep = { email, name, role } as const;
+  if (name.length < 2 || name.length > 80) return { error: "Please enter your name.", ...keep };
+  if (!emailOk(email)) return { error: "Please enter a valid email address.", ...keep };
+  if (password.length < 8) return { error: "Your password needs at least 8 characters.", ...keep };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -36,17 +48,22 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
       emailRedirectTo: `${await getOrigin()}/auth/confirm`,
     },
   });
-  if (error) return { error: error.message };
-
-  // If email confirmation is switched on in Supabase, there is no session yet
-  if (!data.session) {
-    return {
-      message:
-        role === "seller"
-          ? "Account created. Check your email to confirm it, then sign in to open your shop."
-          : "Account created. Check your email to confirm it, then sign in.",
-    };
+  if (error) {
+    if (error.code === "user_already_exists") {
+      return { error: "There’s already an account with that email. Sign in instead, or reset your password if you’ve forgotten it.", ...keep };
+    }
+    if (error.code === "weak_password") {
+      return { error: "That password is too easy to guess. Please choose a longer or less common one.", ...keep };
+    }
+    if (error.code === "over_email_send_rate_limit" || error.status === 429) {
+      return { error: "We’ve sent a few emails already. Please wait a few minutes and try again.", ...keep, code: "rate" };
+    }
+    return { error: "We couldn’t create your account just now. Please try again in a moment.", ...keep };
   }
+
+  // If email confirmation is switched on in Supabase, there is no session yet. We give the same answer
+  // whether or not the email already had an account, so nobody can use this to find out who has one.
+  if (!data.session) return { sent: "confirm", email, name, role };
   redirect(role === "seller" ? "/sell/setup" : "/");
 }
 
@@ -54,15 +71,19 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
 
-  if (!emailOk(email) || !password) return { error: "Please enter your email and password." };
+  if (!emailOk(email) || !password) return { error: "Please enter your email and password.", email };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     if (error.code === "email_not_confirmed") {
-      return { error: "Please confirm your email first. We sent you a link when you signed up." };
+      return { error: "Please confirm your email first. We sent you a link when you signed up.", email, code: "unconfirmed" };
     }
-    return { error: "That email and password don’t match. Please try again." };
+    if (error.status === 429 || error.code === "over_request_rate_limit") {
+      return { error: "Too many attempts. Please wait a few minutes and try again.", email, code: "rate" };
+    }
+    // Deliberately the same for "no such account" and "wrong password"
+    return { error: "Incorrect email or password.", email, code: "credentials" };
   }
 
   redirect(safeNext(formData.get("next"), "/dashboard"));
@@ -77,16 +98,33 @@ export async function signOut() {
 // "Forgot your password?" Always gives the same answer, so nobody can use it to find out who has an account.
 export async function requestPasswordReset(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  if (!emailOk(email)) return { error: "Please enter a valid email address." };
+  if (!emailOk(email)) return { error: "Please enter a valid email address.", email };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo: `${await getOrigin()}/auth/recover`,
   });
   if (error?.code === "over_email_send_rate_limit" || error?.status === 429) {
-    return { error: "We’ve sent a few emails already. Please wait a few minutes and try again." };
+    return { error: "We’ve sent a few emails already. Please wait a few minutes and try again.", email };
   }
-  return { message: "If there’s an account for that email, we’ve sent a link to reset your password. It can take a minute to arrive." };
+  return { sent: "reset", email };
+}
+
+// "Send the confirmation email again". Same answer whoever asks, for the same reason as above.
+export async function resendConfirmation(_prev: AuthState, formData: FormData): Promise<AuthState> {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  if (!emailOk(email)) return { error: "Please enter a valid email address.", email };
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email,
+    options: { emailRedirectTo: `${await getOrigin()}/auth/confirm` },
+  });
+  if (error?.code === "over_email_send_rate_limit" || error?.status === 429) {
+    return { error: "We’ve sent a few emails already. Please wait a few minutes and try again.", email };
+  }
+  return { sent: "confirm", email };
 }
 
 // Saves the new password after someone has used the link in their email
