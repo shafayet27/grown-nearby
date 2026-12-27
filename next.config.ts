@@ -11,6 +11,19 @@ const nextConfig: NextConfig = {
     agentFeedback: true,
   },
   cacheComponents: true,
+  // Search and category addresses (/?q=eggs, /?main=organic) are served by the browse page, so the
+  // plain home page doesn't have to wait to find out whether a filter was asked for.
+  async rewrites() {
+    return {
+      beforeFiles: ["q", "main", "cat", "organic"].map((key) => ({
+        source: "/",
+        has: [{ type: "query" as const, key }],
+        destination: "/browse",
+      })),
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   partialPrefetching: true,
   turbopack: {
     rules: {
