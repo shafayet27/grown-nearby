@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { signOut } from "@/app/auth/actions";
 import { getSeller } from "@/lib/seller";
 import { ORDER_SELECT, formatDate, statusInfo, type OrderRow } from "@/lib/orders";
 import { pounds } from "@/lib/shop";
@@ -101,7 +100,7 @@ async function AccountContent({ searchParams }: { searchParams: SearchParams }) 
       )}
 
       {/* Who you are */}
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <header>
         <div className="flex items-center gap-4">
           <div
             aria-hidden="true"
@@ -119,9 +118,6 @@ async function AccountContent({ searchParams }: { searchParams: SearchParams }) 
             </p>
           </div>
         </div>
-        <form action={signOut}>
-          <button className="rounded-full border-2 border-green-700 px-5 py-2 font-semibold text-green-700 hover:bg-green-50">Sign out</button>
-        </form>
       </header>
 
       {/* At a glance */}

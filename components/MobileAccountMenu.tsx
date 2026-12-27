@@ -3,9 +3,17 @@
 import { useEffect, useRef, useState } from "react";
 import { UserIcon } from "./icons";
 
-// The account button in the shop manager and admin header on phones. The links and the
+// The account button in the headers on phones. The links and the
 // sign-out button are passed in as children, so this file only handles opening and closing.
-export default function MobileAccountMenu({ children }: { children: React.ReactNode }) {
+export default function MobileAccountMenu({
+  children,
+  className = "relative ml-auto sm:hidden",
+  buttonClassName = "grid h-11 w-11 place-items-center rounded-full border border-green-200 text-green-900 hover:bg-green-50",
+}: {
+  children: React.ReactNode;
+  className?: string;
+  buttonClassName?: string;
+}) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
@@ -28,14 +36,14 @@ export default function MobileAccountMenu({ children }: { children: React.ReactN
   }, [open]);
 
   return (
-    <div ref={box} className="relative ml-auto sm:hidden">
+    <div ref={box} className={className}>
       <button
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
         aria-controls="account-menu"
         aria-label={open ? "Close account menu" : "Open account menu"}
-        className="grid h-11 w-11 place-items-center rounded-full border border-green-200 text-green-900 hover:bg-green-50"
+        className={buttonClassName}
       >
         <UserIcon />
       </button>
