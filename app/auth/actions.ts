@@ -62,8 +62,14 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
     return { error: "We couldn’t create your account just now. Please try again in a moment.", ...keep };
   }
 
-  // If email confirmation is switched on in Supabase, there is no session yet. We give the same answer
-  // whether or not the email already had an account, so nobody can use this to find out who has one.
+  // With email confirmation on, Supabase pretends sign-up worked when the email already has an account,
+  // but returns the user with no "identities". We spot that and say so, like most shops do. (This does
+  // reveal that an email is registered; Supabase's rate limits stop anyone checking emails in bulk.)
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    return { error: "There’s already an account with that email. Sign in instead, or reset your password if you’ve forgotten it.", ...keep };
+  }
+
+  // If email confirmation is switched on in Supabase, there is no session yet
   if (!data.session) return { sent: "confirm", email, name, role };
   redirect(role === "seller" ? "/sell/setup" : "/");
 }
