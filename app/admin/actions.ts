@@ -5,6 +5,8 @@ import { createClient } from "@/lib/auth/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { refundOrder, transferToSeller, type PaidOrder } from "@/lib/payments";
 import { stripeConfigured } from "@/lib/stripe";
+import { closeAccount } from "@/lib/account";
+import { notifySellerRemoval } from "@/lib/email/notify";
 import { notifyOrderStatus, notifySellerListingRemoved, notifySellerShopStatus } from "@/lib/email/notify";
 
 export type ReviewState = { error?: string; message?: string };
@@ -207,4 +209,44 @@ export async function adminCompleteOrder(_prev: ModerationState, formData: FormD
   revalidatePath("/admin/orders");
   revalidatePath("/admin");
   return { message: "Completed. The seller is being paid." };
+}
+
+// ---------- Seller removal requests ----------
+
+export async function approveRemoval(_prev: ModerationState, formData: FormData): Promise<ModerationState> {
+  if (!(await requireAdmin())) return { error: "You don’t have access to this." };
+  const id = String(formData.get("id") ?? "");
+  const note = reasonOf(formData);
+  if (!UUID.test(id)) return { error: "That request couldn’t be found." };
+
+  const admin = createAdminClient();
+  const { data: request } = await admin.from("seller_removal_requests").select("user_id,email,shop_name").eq("id", id).eq("status", "pending").maybeSingle();
+  if (!request) return { error: "That request couldn’t be found." };
+
+  const result = await closeAccount(request.user_id);
+  if (result.error) return { error: `Not deleted. ${result.error.replace(/^Your shop has/, "The shop has").replace(/^You /, "The seller ")}` };
+
+  await admin.from("seller_removal_requests").update({ status: "completed", admin_note: note, decided_at: new Date().toISOString() }).eq("id", id);
+  await notifySellerRemoval(request.email, request.shop_name, null);
+  revalidatePath("/admin/sellers");
+  revalidatePath("/");
+  return { message: "Account deleted." };
+}
+
+export async function declineRemoval(_prev: ModerationState, formData: FormData): Promise<ModerationState> {
+  if (!(await requireAdmin())) return { error: "You don’t have access to this." };
+  const id = String(formData.get("id") ?? "");
+  const reason = reasonOf(formData);
+  if (!UUID.test(id)) return { error: "That request couldn’t be found." };
+  if (reason.length < 3) return { error: "Please give a short reason. The seller will be told it." };
+
+  const supabase = await createClient();
+  const { data: request } = await supabase.from("seller_removal_requests").select("email,shop_name").eq("id", id).maybeSingle();
+  const { error } = await supabase.rpc("end_shop_removal", { p_id: id, p_status: "declined", p_note: reason });
+  if (error) return { error: "We couldn’t decline that request. Please try again." };
+
+  if (request) await notifySellerRemoval(request.email, request.shop_name, reason);
+  revalidatePath("/admin/sellers");
+  revalidatePath("/");
+  return { message: "Declined." };
 }

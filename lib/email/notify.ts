@@ -254,3 +254,26 @@ export async function notifySellerListingRemoved(listingId: string, removed: boo
     await deliver(seller.email, removed ? t.sellerListingRemoved(row.title, reason, site) : t.sellerListingRestored(row.title, site), site, SELLER_WHY);
   });
 }
+
+// ---------- Seller removal requests ----------
+
+export async function notifyAdminRemovalRequest(shopId: string) {
+  await safely(async () => {
+    const to = adminRecipients();
+    if (to.length === 0) return;
+    const admin = createAdminClient();
+    const { data } = await admin.from("shops").select("name").eq("id", shopId).maybeSingle();
+    if (!data) return;
+    const site = await siteUrl();
+    await deliver(to, t.adminRemovalRequest(data.name as string, site), site, ADMIN_WHY);
+  });
+}
+
+// declinedReason is null when the account has been deleted
+export async function notifySellerRemoval(email: string, shopName: string, declinedReason: string | null) {
+  await safely(async () => {
+    const site = await siteUrl();
+    const content = declinedReason === null ? t.sellerRemovalDone(shopName) : t.sellerRemovalDeclined(shopName, declinedReason, site);
+    await deliver(email, content, site, SELLER_WHY);
+  });
+}

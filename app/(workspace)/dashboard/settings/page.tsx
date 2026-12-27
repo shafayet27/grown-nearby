@@ -83,6 +83,9 @@ async function SettingsContent() {
         <section className={card}>
           <h2 className="text-lg font-bold">Your account</h2>
           {email && <p className="mt-1">Signed in as {email}</p>}
+          <p className="mt-1 text-sm">
+            <Link href="/account/delete" className="font-semibold text-red-700 underline">Request shop and account removal</Link>
+          </p>
           <form action={signOut} className="mt-3">
             <button className="rounded-full border-2 border-green-700 px-5 py-2 font-semibold text-green-700 hover:bg-green-50">Sign out</button>
           </form>

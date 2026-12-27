@@ -106,6 +106,8 @@ async function OverviewContent() {
   ];
   const doneCount = steps.filter((s) => s.done).length;
   const attention: { text: string; href: string }[] = [];
+  const { data: removal } = await supabase.from("seller_removal_requests").select("id").eq("shop_id", shop.id).eq("status", "pending").maybeSingle();
+  if (removal) attention.push({ text: "You’ve asked for your shop to be removed, so it’s paused. Please finish any open orders.", href: "/account/delete" });
   if (moderation) attention.push({ text: `Your shop is suspended, so buyers can’t see it or order from you. Reason: ${moderation.reason}. Please contact us if you think this is a mistake.`, href: "/contact" });
   removedListings.forEach((l) => attention.push({ text: `“${l.title}” was removed${l.review_note ? `: ${l.review_note}` : "."}`, href: `/dashboard/listings/${l.id}` }));
   if (!payouts?.payouts_enabled) attention.push({ text: "Buyers can’t check out with your shop until you set up payouts.", href: "/dashboard/payments" });

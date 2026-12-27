@@ -206,6 +206,12 @@ async function AccountContent({ searchParams }: { searchParams: SearchParams }) 
                 <Link href="/reset-password" className="font-semibold text-green-700 underline">Change your password</Link>
               </dd>
             </div>
+            <div>
+              <dt className="text-green-900/70">Account</dt>
+              <dd>
+                <Link href="/account/delete" className="font-semibold text-red-700 underline">Delete my account</Link>
+              </dd>
+            </div>
           </dl>
         </section>
 

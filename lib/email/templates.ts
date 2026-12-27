@@ -325,3 +325,39 @@ export function sellerListingRestored(title: string, site: string): EmailContent
     ],
   };
 }
+
+// ---------- Seller removal requests ----------
+
+export function adminRemovalRequest(shopName: string, site: string): EmailContent {
+  return {
+    subject: `Removal request: ${shopName}`,
+    preheader: `${shopName} has asked to leave Grown Nearby.`,
+    heading: "A seller has asked to be removed",
+    blocks: [
+      { type: "p", text: `${shopName} has asked for their shop and account to be deleted. The shop is paused. Please complete the request within one month.` },
+      { type: "button", label: "Review the request", url: `${site}/admin/sellers` },
+    ],
+  };
+}
+
+export function sellerRemovalDone(shopName: string): EmailContent {
+  return {
+    subject: "Your Grown Nearby account has been deleted",
+    preheader: `${shopName} has been removed.`,
+    heading: "Your account has been deleted",
+    blocks: [{ type: "p", text: `We’ve removed ${shopName} and deleted your account, as you asked. We keep the order and payment records the law requires. Thank you for selling with us.` }],
+  };
+}
+
+export function sellerRemovalDeclined(shopName: string, reason: string, site: string): EmailContent {
+  return {
+    subject: "About your removal request",
+    preheader: "We haven’t deleted your account yet.",
+    heading: "We couldn’t complete your removal request",
+    blocks: [
+      { type: "p", text: `We haven’t deleted ${shopName} or your account.` },
+      { type: "facts", rows: [["Reason", reason]] },
+      { type: "button", label: "Contact us", url: `${site}/contact` },
+    ],
+  };
+}

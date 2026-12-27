@@ -31,6 +31,8 @@ export default async function AdminShell({ children }: { children: React.ReactNo
     .select("id", { count: "exact", head: true })
     .or("and(status.eq.completed,payout_status.eq.failed),and(status.eq.cancelled,payment_status.eq.paid)");
 
+  const { count: leaving } = await supabase.from("seller_removal_requests").select("id", { count: "exact", head: true }).eq("status", "pending");
+
   return (
     <div className="mx-auto flex max-w-7xl flex-col md:flex-row md:gap-4 md:px-4 md:py-6">
       <aside className="print:hidden md:sticky md:top-20 md:h-fit md:w-60 md:shrink-0">
@@ -49,7 +51,7 @@ export default async function AdminShell({ children }: { children: React.ReactNo
             { href: "/admin", label: "Overview", icon: "home", exact: true },
             { href: "/admin/listings", label: "Listings", icon: "tag", badge: pending ?? 0 },
             { href: "/admin/orders", label: "Orders", icon: "box", badge: attention ?? 0 },
-            { href: "/admin/sellers", label: "Sellers", icon: "people" },
+            { href: "/admin/sellers", label: "Sellers", icon: "people", badge: leaving ?? 0 },
             { href: "/admin/reports", label: "Reports", icon: "chart" },
             { href: "/admin/settings", label: "Settings", icon: "gear" },
           ]}
