@@ -44,17 +44,14 @@ const trust = ["Local sellers in Birmingham", "Allergens on every listing", "Eve
 export default function Home() {
   return (
     <main>
-      {/* Hero. To use your own photo, save it as public/images/hero.jpg (see the notes in the project) */}
-      <section
-        className="relative"
-        style={{
-          backgroundImage:
-            "linear-gradient(90deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0.2) 100%), url(/images/hero.jpg), radial-gradient(ellipse at 75% 15%, rgba(255,255,255,0.10), transparent 55%), linear-gradient(135deg, #151515 0%, #2b2b2b 100%)",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      >
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:py-28 lg:py-36">
+      {/* Hero. The photo is public/images/hero.jpg: replace that file to change it */}
+      <section className="relative bg-[#1f1f1f] bg-[url(/images/hero.jpg)] bg-cover bg-center">
+        {/* Shading so the white text stays readable: even on phones, mostly on the left on wider screens */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.62),rgba(0,0,0,0.55))] md:bg-[linear-gradient(90deg,rgba(0,0,0,0.78)_0%,rgba(0,0,0,0.6)_45%,rgba(0,0,0,0.12)_80%,rgba(0,0,0,0.05)_100%)]"
+        />
+        <div className="relative mx-auto max-w-7xl px-4 py-20 sm:py-28 lg:py-36">
           <p className="text-sm font-medium tracking-wide text-white/80 sm:text-base">Birmingham’s local food marketplace</p>
           <h1 className="font-display mt-4 max-w-3xl text-4xl font-semibold leading-[1.1] text-white sm:text-6xl lg:text-7xl">
             Real food from people who live nearby.
