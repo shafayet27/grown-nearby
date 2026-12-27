@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/auth/server";
 import { getOrigin } from "@/lib/origin";
 import { business } from "@/lib/business";
+import { landingPath } from "@/lib/auth/home";
 
 export type AuthState = {
   error?: string;
@@ -74,7 +75,7 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
   if (!emailOk(email) || !password) return { error: "Please enter your email and password.", email };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data: signedIn, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     if (error.code === "email_not_confirmed") {
       return { error: "Please confirm your email first. We sent you a link when you signed up.", email, code: "unconfirmed" };
@@ -86,7 +87,8 @@ export async function signIn(_prev: AuthState, formData: FormData): Promise<Auth
     return { error: "Incorrect email or password.", email, code: "credentials" };
   }
 
-  redirect(safeNext(formData.get("next"), "/dashboard"));
+  const wanted = formData.get("next");
+  redirect(wanted ? safeNext(wanted, "/") : await landingPath(supabase, signedIn.user.id));
 }
 
 export async function signOut() {
@@ -141,5 +143,5 @@ export async function updatePassword(_prev: AuthState, formData: FormData): Prom
   const { error } = await supabase.auth.updateUser({ password });
   if (error) return { error: "We couldn’t save your new password. Please try again." };
 
-  redirect("/dashboard");
+  redirect(await landingPath(supabase, (data.claims.sub as string)));
 }
